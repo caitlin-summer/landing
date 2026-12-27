@@ -11,7 +11,7 @@
   :root[data-theme="blue"]{--bg:#eaf3ff}:root[data-theme="pink"]{--bg:#fff0f4}:root[data-theme="purple"]{--bg:#f3eeff}
   :root[data-theme="orange"]{--bg:#fff3e6}:root[data-theme="green"]{--bg:#eaf7ee}
   *{box-sizing:border-box}
-  body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:20px;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif}
   form{width:min(360px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px}
   h1{margin:0;text-align:center}
   input,button{font:inherit;font-size:16px;min-height:46px;border-radius:10px;border:1px solid var(--line);padding:8px 14px;background:var(--bg);color:var(--ink)}
@@ -29,6 +29,11 @@
   <button value="up">Đăng ký</button>
   <p id="msg" role="status"></p>
   <a href="./" style="text-align:center;color:inherit">Chơi game free không cần đăng nhập</a>
+</form>
+<form id="v">
+  <input id="code" type="password" inputmode="numeric" placeholder="Nhập mã VIP" aria-label="Mã VIP" autocomplete="off" required>
+  <button>Vào bằng mã VIP</button>
+  <p id="vmsg" role="status"></p>
 </form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -54,6 +59,17 @@ form.addEventListener("submit", async e => {
     else msg.textContent = "Hãy mở email để xác nhận tài khoản.";
   } catch (err) { msg.textContent = "Lỗi mạng, hãy thử lại."; }
   buttons.forEach(b => b.disabled = false);
+});
+
+const vmsg = document.getElementById("vmsg");
+document.getElementById("v").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!window.sb) return;
+  const code = document.getElementById("code").value.trim();
+  vmsg.textContent = "Đang kiểm tra…";
+  const { data, error } = await sb.rpc("is_vip_code", { vip_code: code });
+  if (data === true) { try { localStorage.setItem("caitlin_vip", code); go(); } catch (err) { vmsg.textContent = "Trình duyệt đang chặn lưu dữ liệu."; } }
+  else vmsg.textContent = error ? "Lỗi mạng, hãy thử lại." : "Mã không đúng.";
 });
 </script>
 </body>

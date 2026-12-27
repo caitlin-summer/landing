@@ -92,3 +92,30 @@ insert into public.games (url, min_role) values
   ('https://aiwritepro-bt86ffhi.manus.space/', 'vip'),
   ('https://caitlin-summer.github.io/vi-tien/', 'vip'),
   ('https://caitlin-summer.github.io/tap-noi/', 'free');
+
+-- Mã VIP dùng chung (không ghi mã thật vào file này vì repo công khai)
+create table public.vip_codes (code text primary key);
+alter table public.vip_codes enable row level security;
+-- insert into public.vip_codes values ('ma-cua-ban');
+
+create function public.is_vip_code(vip_code text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.vip_codes c where c.code = vip_code)
+$$;
+
+drop function public.my_games();
+drop function public.can_play(text);
+create function public.can_play(game_url text, vip_code text default null) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.games g
+    where g.url = game_url and (g.min_role = 'free' or public.is_vip_code(vip_code) or exists (
+      select 1 from public.profiles p where p.id = auth.uid() and p.role in ('vip','owner')))
+  )
+$$;
+create function public.my_games(vip_code text default null) returns setof text
+language sql stable security definer set search_path = '' as $$
+  select url from public.games where public.can_play(url, vip_code)
+$$;
+revoke execute on function public.is_vip_code(text), public.can_play(text,text), public.my_games(text) from public;
+grant execute on function public.is_vip_code(text), public.can_play(text,text), public.my_games(text) to anon, authenticated;

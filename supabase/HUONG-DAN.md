@@ -8,6 +8,7 @@ Còn phải làm trên Dashboard:
 3. Muốn người khác đăng ký được: cài SMTP riêng ở Authentication > Emails.
 
 ## Quản lý
+- Đổi mã VIP: Table Editor > `vip_codes` > sửa `code`.
 - Nâng VIP: Table Editor > `profiles` > đổi `role` thành `vip`.
 - Khoá game cho VIP: bảng `games` > đổi `min_role` thành `vip`.
 - Thêm game mới: thêm vào `APPS` trong `index.html` VÀ thêm 1 dòng cùng url vào bảng `games`.
