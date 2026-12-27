@@ -16,7 +16,7 @@
     const failed = me.error || games.error;
     const allowed = new Set(failed ? [] : games.data);
     APPS.splice(0, APPS.length, ...ALL.filter(a => allowed.has(a.url)));
-    document.getElementById("who").textContent = failed ? "Lỗi tải quyền" : (me.data.role === "vip" ? "VIP" : "Miễn phí");
+    document.getElementById("who").textContent = failed ? "Lỗi tải quyền" : (({ owner: "Chủ", vip: "VIP" })[me.data.role] || "Miễn phí");
     box.title = user.email;
     render();
     if (failed) document.getElementById("empty").textContent = "Không tải được quyền thành viên. Hãy tải lại trang.";

@@ -1,9 +1,11 @@
 # Cài đăng nhập cho Caitlin
 
-1. Tạo project ở supabase.com.
-2. SQL Editor: dán toàn bộ `setup.sql` rồi bấm Run.
-3. Authentication > URL Configuration: đặt Site URL và Redirect URL là địa chỉ trang `login.html`.
-4. Project Settings > API: chép Project URL và khoá anon/publishable vào `config.js`.
+Project `caitlin` (Singapore) đã tạo, đã chạy `setup.sql`, `config.js` đã điền.
+
+Còn phải làm trên Dashboard:
+1. Authentication > URL Configuration: Site URL và Redirect URL = `https://caitlin-summer.github.io/landing/login.html`.
+2. Giữ bật "Confirm email" (quyền chủ dựa vào việc xác nhận thư).
+3. Muốn người khác đăng ký được: cài SMTP riêng ở Authentication > Emails.
 
 ## Quản lý
 - Nâng VIP: Table Editor > `profiles` > đổi `role` thành `vip`.

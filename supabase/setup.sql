@@ -1,22 +1,26 @@
 -- Chạy 1 lần trong Supabase > SQL Editor
 
--- Quyền thành viên: 'free' hoặc 'vip'. Người chơi chỉ được đọc, không tự sửa được.
+-- Quyền thành viên: 'free', 'vip' hoặc 'owner' (chủ). Người chơi chỉ được đọc, không tự sửa được.
 create table public.profiles (
   id uuid primary key references auth.users on delete cascade,
-  role text not null default 'free' check (role in ('free','vip'))
+  role text not null default 'free' check (role in ('free','vip','owner'))
 );
 alter table public.profiles enable row level security;
 create policy "xem quyen cua minh" on public.profiles for select using (auth.uid() = id);
 
+-- Email chủ tự được quyền 'owner', nhưng chỉ sau khi đã xác nhận qua thư
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id) values (new.id);
+  insert into public.profiles (id) values (new.id) on conflict do nothing;
+  if lower(new.email) = 'thuylinhpham5696@gmail.com' and new.email_confirmed_at is not null then
+    update public.profiles set role = 'owner' where id = new.id;
+  end if;
   return new;
 end $$;
-create trigger on_auth_user_created after insert on auth.users
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+create trigger on_auth_user_created after insert or update of email, email_confirmed_at on auth.users
   for each row execute function public.handle_new_user();
-insert into public.profiles (id) select id from auth.users on conflict do nothing;
 
 -- Game nào cần hạng nào. Game không có trong bảng thì không ai thấy.
 create table public.games (
@@ -29,7 +33,7 @@ create function public.can_play(game_url text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.games g join public.profiles p on p.id = auth.uid()
-    where g.url = game_url and (g.min_role = 'free' or p.role = 'vip')
+    where g.url = game_url and (g.min_role = 'free' or p.role in ('vip','owner'))
   )
 $$;
 
@@ -41,48 +45,48 @@ $$;
 revoke execute on function public.can_play(text), public.my_games() from public, anon;
 grant execute on function public.can_play(text), public.my_games() to authenticated;
 
--- Đổi 'free' thành 'vip' cho game trả phí (sửa ở đây hoặc trong Table Editor)
+-- 11 game free chọn ngẫu nhiên, còn lại vip (đổi trong Table Editor)
 insert into public.games (url, min_role) values
-  ('https://bounce-words.vercel.app/', 'free'),
-  ('https://turn-cards.netlify.app/', 'free'),
+  ('https://bounce-words.vercel.app/', 'vip'),
+  ('https://turn-cards.netlify.app/', 'vip'),
   ('https://dapthu.netlify.app/', 'free'),
-  ('https://collect-eggs.netlify.app/', 'free'),
-  ('https://gaptrung.vercel.app/', 'free'),
+  ('https://collect-eggs.netlify.app/', 'vip'),
+  ('https://gaptrung.vercel.app/', 'vip'),
   ('https://word-slice-omega.vercel.app/', 'free'),
-  ('https://cabeo.vercel.app/', 'free'),
-  ('https://cauca.netlify.app/', 'free'),
-  ('https://caitlin-summer.github.io/tim-hinh-giong-nhau/', 'free'),
-  ('https://caitlin-summer.github.io/pikachu/', 'free'),
-  ('https://caitlin-summer.github.io/shooting-monster/', 'free'),
+  ('https://cabeo.vercel.app/', 'vip'),
+  ('https://cauca.netlify.app/', 'vip'),
+  ('https://caitlin-summer.github.io/tim-hinh-giong-nhau/', 'vip'),
+  ('https://caitlin-summer.github.io/pikachu/', 'vip'),
+  ('https://caitlin-summer.github.io/shooting-monster/', 'vip'),
   ('https://caitlin-summer.github.io/ban-trung-khung-long/', 'free'),
-  ('https://caitlin-summer.github.io/ban-vit/', 'free'),
-  ('https://caitlin-summer.github.io/bus-party/', 'free'),
+  ('https://caitlin-summer.github.io/ban-vit/', 'vip'),
+  ('https://caitlin-summer.github.io/bus-party/', 'vip'),
   ('https://caitlin-summer.github.io/ke-hang/', 'free'),
-  ('https://caitlin-summer.github.io/tim-diem-khac/', 'free'),
-  ('https://caitlin-summer.github.io/hung-la/', 'free'),
+  ('https://caitlin-summer.github.io/tim-diem-khac/', 'vip'),
+  ('https://caitlin-summer.github.io/hung-la/', 'vip'),
   ('https://caitlin-summer.github.io/san-ga/', 'free'),
-  ('https://caitlin-summer.github.io/dino/', 'free'),
-  ('https://caitlin-summer.github.io/snake/', 'free'),
-  ('https://caitlin-summer.github.io/disco/', 'free'),
+  ('https://caitlin-summer.github.io/dino/', 'vip'),
+  ('https://caitlin-summer.github.io/snake/', 'vip'),
+  ('https://caitlin-summer.github.io/disco/', 'vip'),
   ('https://caitlin-summer.github.io/water-sort/', 'free'),
   ('https://caitlin-summer.github.io/Xep-hinh/', 'free'),
-  ('https://caitlin-summer.github.io/thao-nha/', 'free'),
-  ('https://caitlin-summer.github.io/Go-day/', 'free'),
-  ('https://caitlin-summer.github.io/Sort/', 'free'),
-  ('https://caitlin-summer.github.io/Clone-candy/', 'free'),
-  ('https://caitlin-summer.github.io/Dua-xe/', 'free'),
-  ('https://caitlin-summer.github.io/Xep-qua/', 'free'),
+  ('https://caitlin-summer.github.io/thao-nha/', 'vip'),
+  ('https://caitlin-summer.github.io/Go-day/', 'vip'),
+  ('https://caitlin-summer.github.io/Sort/', 'vip'),
+  ('https://caitlin-summer.github.io/Clone-candy/', 'vip'),
+  ('https://caitlin-summer.github.io/Dua-xe/', 'vip'),
+  ('https://caitlin-summer.github.io/Xep-qua/', 'vip'),
   ('https://caitlin-summer.github.io/merge/', 'free'),
-  ('https://caitlin-summer.github.io/farm/', 'free'),
-  ('https://caitlin-summer.github.io/un-in/', 'free'),
-  ('https://caitlin-summer.github.io/xay-thap/', 'free'),
-  ('https://checkvocab.netlify.app/', 'free'),
-  ('https://colour-by-numbers.vercel.app/', 'free'),
+  ('https://caitlin-summer.github.io/farm/', 'vip'),
+  ('https://caitlin-summer.github.io/un-in/', 'vip'),
+  ('https://caitlin-summer.github.io/xay-thap/', 'vip'),
+  ('https://checkvocab.netlify.app/', 'vip'),
+  ('https://colour-by-numbers.vercel.app/', 'vip'),
   ('https://write-worksheet.vercel.app/', 'free'),
-  ('https://duabi.netlify.app/', 'free'),
+  ('https://duabi.netlify.app/', 'vip'),
   ('https://caitlin-summer.github.io/cho-duoi/', 'free'),
-  ('https://caitlin-summer.github.io/duoi-cuu/', 'free'),
-  ('https://caitlin-summer.github.io/hai-qua/', 'free'),
-  ('https://aiwritepro-bt86ffhi.manus.space/', 'free'),
-  ('https://caitlin-summer.github.io/vi-tien/', 'free'),
+  ('https://caitlin-summer.github.io/duoi-cuu/', 'vip'),
+  ('https://caitlin-summer.github.io/hai-qua/', 'vip'),
+  ('https://aiwritepro-bt86ffhi.manus.space/', 'vip'),
+  ('https://caitlin-summer.github.io/vi-tien/', 'vip'),
   ('https://caitlin-summer.github.io/tap-noi/', 'free');
