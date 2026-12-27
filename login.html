@@ -43,7 +43,8 @@ const msg = document.getElementById("msg"), form = document.getElementById("f");
 const buttons = form.querySelectorAll("button");
 const go = () => location.replace("./");
 if (!window.sb) { msg.textContent = "Chưa kết nối được Supabase (xem config.js)."; buttons.forEach(b => b.disabled = true); }
-else sb.auth.getUser().then(({ data }) => { if (data.user) go(); });
+else if (!location.search.includes("vip")) sb.auth.getUser().then(({ data }) => { if (data.user) go(); });
+if (location.search.includes("vip") && window.sb) msg.textContent = "Game này dành cho VIP. Đăng nhập hoặc nhập mã VIP.";
 
 form.addEventListener("submit", async e => {
   e.preventDefault();

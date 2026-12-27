@@ -24,7 +24,7 @@
     ]);
     const failed = me.error || games.error;
     const allowed = new Set(failed ? [] : games.data);
-    APPS.splice(0, APPS.length, ...ALL.filter(a => allowed.has(a.url)));
+    ALL.forEach(a => { a.locked = !allowed.has(a.url); });      // hiện đủ app, khoá app chưa có quyền
     document.getElementById("who").textContent = failed ? "Lỗi tải quyền" : (codeOk && me.data.role !== "owner" ? "VIP" : ({ owner: "Chủ", vip: "VIP", guest: "Khách" })[me.data.role] || "Miễn phí");
     box.title = user ? user.email : codeOk ? "Đang dùng mã VIP" : "Bạn đang chơi với tư cách khách";
     const btn = document.getElementById("logout"), label = signedIn ? "Đăng xuất" : "Đăng nhập";
@@ -37,7 +37,7 @@
   /* Kiểm tra quyền lần nữa khi bấm vào game */
   async function play(e) {
     const card = e.target.closest("a.card");
-    if (!card) return;
+    if (!card || card.classList.contains("locked-app")) return;   // app khoá: theo link sang trang đăng nhập
     e.preventDefault();
     const url = card.getAttribute("href");
     const tab = window.open("", "_blank");            // mở ngay lúc bấm để điện thoại không chặn

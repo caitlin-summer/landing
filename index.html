@@ -313,6 +313,8 @@
     .card:hover,.card:focus-visible { transform:none; }
   }
   html.locked .layout { visibility:hidden; }
+  .card { position:relative; }
+  .vip-tag { position:absolute; top:7px; right:7px; z-index:1; font-size:.68rem; font-weight:700; line-height:1.4; padding:2px 8px; border-radius:999px; background:#ffd43b; color:#3d2e00; box-shadow:0 1px 4px rgba(0,0,0,.25); }
   .account { display:flex; align-items:center; gap:var(--s2); }
   .account #who { flex:1; text-align:center; font-size:.8rem; color:var(--muted); }
   .account .theme { width:auto; justify-content:center; }
@@ -911,11 +913,12 @@ function thumbSrc(a) {
 function cardHTML(a, terms) {
   const src = thumbSrc(a);
   return `
-    <a class="card" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="--accent: var(--${esc(a.color || "blue")})">
+    <a class="card${a.locked ? " locked-app" : ""}" ${a.locked ? 'href="login.html?vip"' : `href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"`} style="--accent: var(--${esc(a.color || "blue")})">
       ${src ? `<div class="thumb"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ""}
+      ${a.locked ? `<span class="vip-tag">🔒 VIP</span>` : ""}
       <div class="row">
         <div class="text">
-          <h3>${highlight(a.title.trim(), terms)}<span class="sr-only"> (mở ở tab mới)</span></h3>
+          <h3>${highlight(a.title.trim(), terms)}<span class="sr-only">${a.locked ? " (cần VIP)" : " (mở ở tab mới)"}</span></h3>
           ${terms.length ? `<span class="tag">${esc(a.type)}</span>` : ""}
         </div>
       </div>
