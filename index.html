@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -312,6 +312,12 @@
     * { animation:none !important; transition:none !important; }
     .card:hover,.card:focus-visible { transform:none; }
   }
+  html.locked .layout { visibility:hidden; }
+  .account { display:flex; align-items:center; gap:var(--s2); }
+  .account #who { flex:1; text-align:center; font-size:.8rem; color:var(--muted); }
+  .account .theme { width:auto; justify-content:center; }
+  :root[data-view="portrait"] .account #who { display:none; }
+  :root[data-view="portrait"] .account .theme { width:48px; }
 </style>
 </head>
 <body>
@@ -328,6 +334,7 @@
     <nav class="nav" id="nav" aria-label="Danh mục"></nav>
 
     <div class="tools">
+    <div class="account" id="account"><span id="who"></span><button class="theme" id="logout" type="button" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/></svg></button></div>
     <button class="theme" id="theme" type="button" aria-label="Đổi màu nền trang" aria-haspopup="true" aria-expanded="false"><svg id="th-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="tl" id="th-lbl"></span></button>
     </div>
   </aside>
@@ -1150,8 +1157,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !tmenu.hid
 window.addEventListener("resize", closeTmenu);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintTheme);
 paintTheme();
-
-render();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="gate.js"></script>
 </body>
 </html>

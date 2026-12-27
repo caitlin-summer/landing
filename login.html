@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập · Caitlin</title>
+<script>try{var th=localStorage.getItem('caitlin_theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+<style>
+  :root{--bg:#f7f7f5;--panel:#fff;--ink:#24283a;--muted:#6a6f80;--line:#e7e7e3}
+  :root[data-theme="dark"]{color-scheme:dark;--bg:#181a21;--panel:#22252e;--ink:#e9e7e2;--muted:#a3a7b5;--line:#323645}
+  :root[data-theme="blue"]{--bg:#eaf3ff}:root[data-theme="pink"]{--bg:#fff0f4}:root[data-theme="purple"]{--bg:#f3eeff}
+  :root[data-theme="orange"]{--bg:#fff3e6}:root[data-theme="green"]{--bg:#eaf7ee}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif}
+  form{width:min(360px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px}
+  h1{margin:0;text-align:center}
+  input,button{font:inherit;font-size:16px;min-height:46px;border-radius:10px;border:1px solid var(--line);padding:8px 14px;background:var(--bg);color:var(--ink)}
+  button{cursor:pointer}
+  button[value="in"]{background:var(--ink);color:var(--panel);font-weight:600}
+  p{margin:0;min-height:1.4em;text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Caitlin</h1>
+  <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+  <input id="pass" type="password" placeholder="Mật khẩu (từ 6 ký tự)" aria-label="Mật khẩu" autocomplete="current-password" minlength="6" required>
+  <button value="in">Đăng nhập</button>
+  <button value="up">Đăng ký</button>
+  <p id="msg" role="status"></p>
+</form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+const msg = document.getElementById("msg"), form = document.getElementById("f");
+const buttons = form.querySelectorAll("button");
+const go = () => location.replace("./");
+if (!window.sb) { msg.textContent = "Chưa kết nối được Supabase (xem config.js)."; buttons.forEach(b => b.disabled = true); }
+else sb.auth.getUser().then(({ data }) => { if (data.user) go(); });
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const up = e.submitter && e.submitter.value === "up";
+  const cred = { email: document.getElementById("email").value.trim(), password: document.getElementById("pass").value };
+  buttons.forEach(b => b.disabled = true); msg.textContent = "Đang xử lý…";
+  try {
+    const { data, error } = up
+      ? await sb.auth.signUp({ ...cred, options: { emailRedirectTo: location.href.split(/[?#]/)[0] } })
+      : await sb.auth.signInWithPassword(cred);
+    if (error) msg.textContent = up ? "Không đăng ký được: " + error.message : "Đăng nhập không được. Kiểm tra email, mật khẩu và thư xác nhận.";
+    else if (data.session) return go();
+    else msg.textContent = "Hãy mở email để xác nhận tài khoản.";
+  } catch (err) { msg.textContent = "Lỗi mạng, hãy thử lại."; }
+  buttons.forEach(b => b.disabled = false);
+});
+</script>
+</body>
+</html>
