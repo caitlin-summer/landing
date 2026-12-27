@@ -32,8 +32,9 @@ alter table public.games enable row level security;  -- chỉ đọc qua 2 hàm 
 create function public.can_play(game_url text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
-    select 1 from public.games g join public.profiles p on p.id = auth.uid()
-    where g.url = game_url and (g.min_role = 'free' or p.role in ('vip','owner'))
+    select 1 from public.games g
+    where g.url = game_url and (g.min_role = 'free' or exists (
+      select 1 from public.profiles p where p.id = auth.uid() and p.role in ('vip','owner')))
   )
 $$;
 
@@ -42,8 +43,9 @@ language sql stable security definer set search_path = '' as $$
   select url from public.games where public.can_play(url)
 $$;
 
-revoke execute on function public.can_play(text), public.my_games() from public, anon;
-grant execute on function public.can_play(text), public.my_games() to authenticated;
+-- Khách (anon) cũng gọi được, nhưng chỉ nhận game free
+revoke execute on function public.can_play(text), public.my_games() from public;
+grant execute on function public.can_play(text), public.my_games() to anon, authenticated;
 
 -- 11 game free chọn ngẫu nhiên, còn lại vip (đổi trong Table Editor)
 insert into public.games (url, min_role) values
