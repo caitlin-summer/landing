@@ -335,6 +335,7 @@
   .aud button[aria-pressed="true"] { background:var(--panel); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
   :root[data-view="landscape"] .aud { flex-direction:column; flex:none; }
   :root[data-view="portrait"] .aud { order:2; flex:1 0 100%; }
+  #pageNote { margin:0; font-size:.85rem; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -360,6 +361,7 @@
   <div class="main">
     <header class="page-head">
       <h1 id="pageTitle"></h1>
+      <p id="pageNote" hidden></p>
     </header>
     <main id="grid"></main>
     <nav class="pager" id="pager" aria-label="Chuyển trang"></nav>
@@ -424,7 +426,7 @@ const IMG = {
    - desc: mô tả NGẮN, 1 câu, nói rõ cách chơi / app làm gì
    - type: phải ghi đúng 1 trong 6 tên bên dưới:
        Mục lớn Games học tiếng Anh: "Games học tiếng Anh"
-       Mục lớn Games giải trí: "Games giải trí"
+       Mục lớn Games giải lao: "Games giải lao"
        Mục lớn Apps gọi tên:  "Apps gọi tên"
        Mục lớn Apps làm việc: "Worksheet tiếng Anh" | "Apps khác"
    - color: red | yellow | green | blue | purple
@@ -440,7 +442,7 @@ const GROUPS = [
   { name: "Worksheet tiếng Anh", icon: "sheets",  color: "green",  types: ["Worksheet tiếng Anh"], aud: "en" },
   { name: "Viết tiếng Anh",      icon: "pen",     color: "purple", types: ["Viết tiếng Anh"],      aud: "en" },
   { name: "Apps gọi tên",   icon: "megaphone", color: "yellow", types: ["Apps gọi tên"],   aud: "all" },
-  { name: "Games giải trí", icon: "gamepad",   color: "red",    types: ["Games giải trí"], aud: "other" },
+  { name: "Games giải lao", icon: "gamepad",   color: "red",    types: ["Games giải lao"], aud: "all", note: "Cho học sinh chơi giờ giải lao, mỗi bạn 30–45 giây." },
   { name: "Apps khác",      icon: "toolbox",   color: "purple", types: ["Apps khác"],      aud: "other" }
 ];
 const AUDS = [{ id: "en", name: "GV Tiếng Anh" }, { id: "other", name: "GV bộ môn khác" }];
@@ -529,13 +531,13 @@ const APPS = [
     keywords: "nối thú pikachu nối hình giống nhau onet từ vựng tiếng anh combo"
   },
 
-  /* ---------- Games giải trí ---------- */
+  /* ---------- Games giải lao ---------- */
   {
     title: "Bắn Trứng",
     desc: "Bắn trứng cùng màu cho vỡ, đừng để chạm vạch.",
     url: "https://caitlin-summer.github.io/ban-trung-khung-long/",
     img: IMG["ban-trung-khung-long"],
-    icon: "egg", type: "Games giải trí", color: "green",
+    icon: "egg", type: "Games giải lao", color: "green",
     keywords: "bắn trứng trứng khủng long bắn trứng khủng long bắn trứng khủng long bubble shooter bắn bóng ghép màu"
   },
   {
@@ -543,7 +545,7 @@ const APPS = [
     desc: "Điều khiển phi thuyền bắn vịt qua từng đợt và ghi điểm.",
     url: "https://caitlin-summer.github.io/ban-vit/",
     img: IMG["ban-ga"],
-    icon: "rocket", type: "Games giải trí", color: "yellow",
+    icon: "rocket", type: "Games giải lao", color: "yellow",
     keywords: "bắn vịt duck shooter vịt con vịt trời phi thuyền bắn súng"
   },
   {
@@ -551,7 +553,7 @@ const APPS = [
     desc: "Bấm xe có đường trống để xe chạy ra, đón khách đúng màu.",
     url: "https://caitlin-summer.github.io/bus-party/",
     img: IMG["bus-party"],
-    icon: "gamepad", type: "Games giải trí", color: "blue",
+    icon: "gamepad", type: "Games giải lao", color: "blue",
     keywords: "bus fever party xe buýt bus jam đón khách xếp xe giải đố puzzle"
   },
   {
@@ -559,7 +561,7 @@ const APPS = [
     desc: "Kéo các món đồ vào ngăn; đủ 3 món giống nhau sẽ được dọn.",
     url: "https://caitlin-summer.github.io/ke-hang/",
     img: IMG["ke-hang"],
-    icon: "grid", type: "Games giải trí", color: "purple",
+    icon: "grid", type: "Games giải lao", color: "purple",
     keywords: "kệ hàng xinh xếp hàng ghép 3 món giống nhau kéo thả quản lý ngăn puzzle"
   },
   {
@@ -567,7 +569,7 @@ const APPS = [
     desc: "Quan sát hai bức tranh và tìm 3 điểm khác nhau.",
     url: "https://caitlin-summer.github.io/tim-diem-khac/",
     img: IMG["tim-diem-khac"],
-    icon: "target", type: "Games giải trí", color: "blue",
+    icon: "target", type: "Games giải lao", color: "blue",
     keywords: "tìm điểm khác tìm 3 điểm khác biệt quan sát hai bức tranh"
   },
 
@@ -576,7 +578,7 @@ const APPS = [
     desc: "Di chuyển chiếc bát hứng lá đa rơi trước tượng Phật.",
     url: "https://caitlin-summer.github.io/hung-la/",
     img: IMG["la-da"],
-    icon: "leaf", type: "Games giải trí", color: "purple",
+    icon: "leaf", type: "Games giải lao", color: "purple",
     keywords: "lá đa công đức hứng lá lá đa công đức hung la catch leaves tượng phật hứng lá rơi"
   },
   {
@@ -584,7 +586,7 @@ const APPS = [
     desc: "Ngắm bắn các loại gà và ghi điểm trước khi hết giờ.",
     url: "https://caitlin-summer.github.io/san-ga/",
     img: IMG["ban-thu"],
-    icon: "target", type: "Games giải trí", color: "red",
+    icon: "target", type: "Games giải lao", color: "red",
     keywords: "săn gà bắn gà gà con gà mái gà trống ngắm bắn trò chơi bắn mục tiêu"
   },
   {
@@ -592,7 +594,7 @@ const APPS = [
     desc: "Khủng long chạy, nhảy qua đá và tránh chim để ghi điểm.",
     url: "https://caitlin-summer.github.io/dino/",
     img: IMG["dino"],
-    icon: "mountain", type: "Games giải trí", color: "green",
+    icon: "mountain", type: "Games giải lao", color: "green",
     keywords: "dino adventure khủng long chạy nhảy runner phiêu lưu"
   },
   {
@@ -600,7 +602,7 @@ const APPS = [
     desc: "Điều khiển rắn ăn kẹo, tim, sao để dài ra, đua với rắn khác trong 1 phút.",
     url: "https://caitlin-summer.github.io/snake/",
     img: IMG["ran-san-moi"],
-    icon: "snake", type: "Games giải trí", color: "green",
+    icon: "snake", type: "Games giải lao", color: "green",
     keywords: "snake rắn săn mồi rắn ăn kẹo slither đua rắn"
   },
   {
@@ -608,7 +610,7 @@ const APPS = [
     desc: "Bấm mũi tên đúng nhịp khi ô màu rơi xuống, nhảy cùng vũ công trong 30 giây.",
     url: "https://caitlin-summer.github.io/disco/",
     img: IMG["disco"],
-    icon: "music", type: "Games giải trí", color: "purple",
+    icon: "music", type: "Games giải lao", color: "purple",
     keywords: "disco nhảy nhịp điệu rhythm mũi tên phím vũ công âm nhạc dance"
   },
 
@@ -617,7 +619,7 @@ const APPS = [
     desc: "Rót nước giữa các chai cho mỗi chai chỉ còn một màu, qua từng cấp.",
     url: "https://caitlin-summer.github.io/water-sort/",
     img: IMG["water-sort"],
-    icon: "bottle", type: "Games giải trí", color: "blue",
+    icon: "bottle", type: "Games giải lao", color: "blue",
     keywords: "rót nước xếp màu water sort rót nước xếp màu chai nước sắp xếp màu giải đố puzzle"
   },
   {
@@ -625,7 +627,7 @@ const APPS = [
     desc: "Kéo khối vào sân, xếp kín hàng để thu những ngôi sao.",
     url: "https://caitlin-summer.github.io/Xep-hinh/",
     img: IMG["xep-hinh"],
-    icon: "blocks", type: "Games giải trí", color: "red",
+    icon: "blocks", type: "Games giải lao", color: "red",
     keywords: "xếp hình block puzzle tetris kéo thả khối sao giải đố"
   },
 
@@ -634,7 +636,7 @@ const APPS = [
     desc: "Vặn từng con ốc ra khỏi ngôi nhà, bỏ vào đúng hộp cùng màu để hoàn thành màn chơi.",
     url: "https://caitlin-summer.github.io/thao-nha/",
     img: IMG["thao-nha"],
-    icon: "blocks", type: "Games giải trí", color: "red",
+    icon: "blocks", type: "Games giải lao", color: "red",
     keywords: "tháo ốc tháo nhà thao nha vặn ốc vít ngôi nhà phân loại màu hộp giải đố puzzle"
   },
 
@@ -643,7 +645,7 @@ const APPS = [
     desc: "Kéo các sợi dây màu ra khỏi nhau sao cho không còn sợi nào cắt nhau, trong số lượt cho phép.",
     url: "https://caitlin-summer.github.io/Go-day/",
     img: IMG["go-day"],
-    icon: "blocks", type: "Games giải trí", color: "yellow",
+    icon: "blocks", type: "Games giải lao", color: "yellow",
     keywords: "gỡ dây go day gỡ rối dây thun nối dây không cắt nhau giải đố puzzle"
   },
 
@@ -652,7 +654,7 @@ const APPS = [
     desc: "Sắp xếp các vòng cùng màu lên từng cọc để hoàn thành màn chơi trước khi hết giờ.",
     url: "https://caitlin-summer.github.io/Sort/",
     img: IMG["sort-rings"],
-    icon: "blocks", type: "Games giải trí", color: "purple",
+    icon: "blocks", type: "Games giải lao", color: "purple",
     keywords: "xếp vòng sort rings sorting puzzle phân loại màu xếp màu giải đố"
   },
 
@@ -662,7 +664,7 @@ const APPS = [
     desc: "Đổi chỗ hai món cạnh nhau để nối 3, tạo tên lửa, bom, cầu vồng; chơi 30 giây đến 1 phút hoặc 25 lượt.",
     url: "https://caitlin-summer.github.io/Clone-candy/",
     img: IMG["keo-ngot"],
-    icon: "candy", type: "Games giải trí", color: "yellow",
+    icon: "candy", type: "Games giải lao", color: "yellow",
     keywords: "kẹo ngọt đập kẹo clone candy candy crush nối 3 match 3 xếp kẹo trái cây tên lửa bom cầu vồng giải đố puzzle"
   },
 
@@ -671,7 +673,7 @@ const APPS = [
     desc: "Điều khiển xe vượt chướng ngại vật và tránh các xe khác trên đường đua.",
     url: "https://caitlin-summer.github.io/Dua-xe/",
     img: IMG["dua-xe"],
-    icon: "race", type: "Games giải trí", color: "red",
+    icon: "race", type: "Games giải lao", color: "red",
     keywords: "đua xe dua xe racing car lái xe đường đua tránh chướng ngại vật tốc độ"
   },
 
@@ -680,7 +682,7 @@ const APPS = [
     desc: "Thả trái cây vào hũ, hai quả giống nhau chạm nhau sẽ ghép thành quả lớn hơn.",
     url: "https://caitlin-summer.github.io/Xep-qua/",
     img: IMG["ghep-trai-cay"],
-    icon: "fruit", type: "Games giải trí", color: "red",
+    icon: "fruit", type: "Games giải lao", color: "red",
     keywords: "ghép trái cây merge suika dưa hấu đào nho chanh thả trái cây gộp quả hũ"
   },
   {
@@ -688,7 +690,7 @@ const APPS = [
     desc: "Ghép hai món giống nhau thành món mới để giao cho khách.",
     url: "https://caitlin-summer.github.io/merge/",
     img: IMG["ghep-mon-an"],
-    icon: "blocks", type: "Games giải trí", color: "green",
+    icon: "blocks", type: "Games giải lao", color: "green",
     keywords: "ghép món ăn bếp ghép nấu ăn merge bánh quy cơm nắm burger sushi trứng lá khách gọi món giải đố puzzle"
   },
 
@@ -697,7 +699,7 @@ const APPS = [
     desc: "Gieo hạt, tưới cây và thu hoạch nhiều loại nông sản.",
     url: "https://caitlin-summer.github.io/farm/",
     img: IMG["farm"],
-    icon: "fruit", type: "Games giải trí", color: "green",
+    icon: "fruit", type: "Games giải lao", color: "green",
     keywords: "nông trại thu hoạch farm gieo hạt tưới cây trồng rau củ quả"
   },
   {
@@ -705,7 +707,7 @@ const APPS = [
     desc: "Chăm sóc đàn heo bằng cách cho ăn, cho uống, chải lông, tắm và dọn chuồng.",
     url: "https://caitlin-summer.github.io/un-in/",
     img: IMG["pig"],
-    icon: "paw", type: "Games giải trí", color: "yellow",
+    icon: "paw", type: "Games giải lao", color: "yellow",
     keywords: "nuôi heo chăm sóc lợn cho ăn cho uống chải lông tắm dọn chuồng"
   },
   {
@@ -713,7 +715,7 @@ const APPS = [
     desc: "Canh thời điểm thả các tầng để xây tòa tháp càng cao càng tốt.",
     url: "https://caitlin-summer.github.io/xay-thap/",
     img: IMG["tower"],
-    icon: "blocks", type: "Games giải trí", color: "blue",
+    icon: "blocks", type: "Games giải lao", color: "blue",
     keywords: "xây tháp tower stack xếp tầng thả khối canh thời điểm"
   },
 
@@ -853,6 +855,7 @@ const grid = document.getElementById("grid");
 const nav = document.getElementById("nav");
 const empty = document.getElementById("empty");
 const pageTitle = document.getElementById("pageTitle");
+const pageNote = document.getElementById("pageNote");
 const input = document.getElementById("q");
 const clearBtn = document.getElementById("clear");
 /* Số app mỗi trang: máy tính 10 (5×2), điện thoại dọc 6 (2×3), điện thoại ngang 6 (3×2). Mục nào ít hơn thì không hiện nút chuyển trang */
@@ -1003,6 +1006,8 @@ function render() {
   renderPager(pages);
   fitScreen();
   pageTitle.textContent = searching ? `Kết quả cho “${query.trim()}”` : curGroup;
+  const note = searching ? "" : (GROUPS.find(g => g.name === curGroup).note || "");
+  pageNote.textContent = note; pageNote.hidden = !note;
   empty.textContent = searching
     ? `Không tìm thấy “${query.trim()}” 🔎 Thử từ khác nhé!`
     : "Chưa có app nào ở mục này 🌱";
