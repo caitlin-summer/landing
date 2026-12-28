@@ -17,6 +17,7 @@
   h1{margin:0;text-align:center}
   input,button{font:inherit;font-size:16px;min-height:46px;border-radius:10px;border:1px solid var(--line);padding:8px 14px;background:var(--bg);color:var(--ink)}
   button{cursor:pointer}
+  [hidden]{display:none}
   button[value="in"]{background:var(--ink);color:var(--panel);font-weight:600}
   p{margin:0;min-height:1.4em;text-align:center;color:var(--muted);font-size:.9rem}
 </style>
@@ -25,6 +26,7 @@
 <form id="f">
   <h1>TeachLab</h1>
   <p style="text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:600">Tools for Teachers</p>
+  <button type="button" id="google" hidden>Đăng nhập bằng Google</button>
   <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
   <input id="pass" type="password" placeholder="Mật khẩu (từ 6 ký tự)" aria-label="Mật khẩu" autocomplete="current-password" minlength="6" required>
   <button value="in">Đăng nhập</button>
@@ -62,6 +64,15 @@ form.addEventListener("submit", async e => {
     else msg.textContent = "Hãy mở email để xác nhận tài khoản.";
   } catch (err) { msg.textContent = "Lỗi mạng, hãy thử lại."; }
   buttons.forEach(b => b.disabled = false);
+});
+
+/* Nút Google chỉ hiện khi Supabase đã bật đăng nhập Google */
+const google = document.getElementById("google"), conf = window.CAITLIN_SUPABASE || {};
+if (window.sb) fetch(conf.url + "/auth/v1/settings", { headers: { apikey: conf.anonKey } })
+  .then(r => r.json()).then(s => { google.hidden = !(s.external && s.external.google); }).catch(() => {});
+google.addEventListener("click", async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href.split(/[?#]/)[0] } });
+  if (error) msg.textContent = "Không mở được đăng nhập Google, hãy thử lại.";
 });
 
 const vmsg = document.getElementById("vmsg");
