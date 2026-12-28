@@ -127,3 +127,5 @@ where url in ('https://turn-cards.netlify.app/','https://collect-eggs.netlify.ap
   'https://caitlin-summer.github.io/dino/','https://caitlin-summer.github.io/disco/','https://caitlin-summer.github.io/snake/',
   'https://caitlin-summer.github.io/Go-day/','https://caitlin-summer.github.io/Sort/','https://caitlin-summer.github.io/hai-qua/',
   'https://checkvocab.netlify.app/','https://caitlin-summer.github.io/merge/','https://write-worksheet.vercel.app/');
+
+update public.games set min_role='free' where url='https://aiwritepro-bt86ffhi.manus.space/';
