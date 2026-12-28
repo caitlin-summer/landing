@@ -3,7 +3,7 @@
 Project `caitlin` (Singapore) đã tạo, đã chạy `setup.sql`, `config.js` đã điền.
 
 Còn phải làm trên Dashboard:
-1. Authentication > URL Configuration: Site URL và Redirect URL = `https://caitlin-summer.github.io/teach-lab/login.html`.
+1. Authentication > URL Configuration: Site URL và Redirect URL = `https://teach-labo.vercel.app/login.html`.
 2. Giữ bật "Confirm email" (quyền chủ dựa vào việc xác nhận thư).
 3. Muốn người khác đăng ký được: cài SMTP riêng ở Authentication > Emails.
 
