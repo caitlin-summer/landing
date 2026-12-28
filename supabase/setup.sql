@@ -49,14 +49,14 @@ grant execute on function public.can_play(text), public.my_games() to anon, auth
 
 -- 11 game free chọn ngẫu nhiên, còn lại vip (đổi trong Table Editor)
 insert into public.games (url, min_role) values
-  ('https://bounce-words.vercel.app/', 'vip'),
-  ('https://turn-cards.netlify.app/', 'vip'),
-  ('https://dapthu.netlify.app/', 'free'),
-  ('https://collect-eggs.netlify.app/', 'vip'),
-  ('https://gaptrung.vercel.app/', 'vip'),
-  ('https://word-slice-omega.vercel.app/', 'free'),
-  ('https://cabeo.vercel.app/', 'vip'),
-  ('https://cauca.netlify.app/', 'vip'),
+  ('https://teach-labo.github.io/bounce-words/', 'vip'),
+  ('https://teach-labo.github.io/match/', 'vip'),
+  ('https://teach-labo.github.io/dap-chuot/', 'free'),
+  ('https://teach-labo.github.io/collecting-eggs/', 'vip'),
+  ('https://teach-labo.github.io/dao-trung-vang/', 'vip'),
+  ('https://teach-labo.github.io/ninja/', 'free'),
+  ('https://teach-labo.github.io/ca-beo/', 'vip'),
+  ('https://teach-labo.github.io/cau-ca/', 'vip'),
   ('https://teach-labo.github.io/tim-hinh-giong-nhau/', 'vip'),
   ('https://teach-labo.github.io/pikachu/', 'vip'),
   ('https://teach-labo.github.io/shooting-monster/', 'vip'),
@@ -82,10 +82,10 @@ insert into public.games (url, min_role) values
   ('https://teach-labo.github.io/farm/', 'vip'),
   ('https://teach-labo.github.io/un-in/', 'vip'),
   ('https://teach-labo.github.io/xay-thap/', 'vip'),
-  ('https://checkvocab.netlify.app/', 'vip'),
-  ('https://colour-by-numbers.vercel.app/', 'vip'),
-  ('https://write-worksheet.vercel.app/', 'free'),
-  ('https://duabi.netlify.app/', 'vip'),
+  ('https://teach-labo.github.io/check-vocab/', 'vip'),
+  ('https://teach-labo.github.io/colour-by-number/', 'vip'),
+  ('https://teach-labo.github.io/writing-worksheet/', 'free'),
+  ('https://teach-labo.github.io/dua-bi/', 'vip'),
   ('https://teach-labo.github.io/cho-duoi/', 'free'),
   ('https://teach-labo.github.io/duoi-cuu/', 'vip'),
   ('https://teach-labo.github.io/hai-qua/', 'vip'),
@@ -122,10 +122,10 @@ grant execute on function public.is_vip_code(text), public.can_play(text,text), 
 
 -- Chỉnh free/vip (28/12)
 update public.games set min_role = case
-  when url in ('https://teach-labo.github.io/merge/','https://write-worksheet.vercel.app/') then 'vip' else 'free' end
-where url in ('https://turn-cards.netlify.app/','https://collect-eggs.netlify.app/','https://teach-labo.github.io/hung-la/',
+  when url in ('https://teach-labo.github.io/merge/','https://teach-labo.github.io/writing-worksheet/') then 'vip' else 'free' end
+where url in ('https://teach-labo.github.io/match/','https://teach-labo.github.io/collecting-eggs/','https://teach-labo.github.io/hung-la/',
   'https://teach-labo.github.io/dino/','https://teach-labo.github.io/disco/','https://teach-labo.github.io/snake/',
   'https://teach-labo.github.io/Go-day/','https://teach-labo.github.io/Sort/','https://teach-labo.github.io/hai-qua/',
-  'https://checkvocab.netlify.app/','https://teach-labo.github.io/merge/','https://write-worksheet.vercel.app/');
+  'https://teach-labo.github.io/check-vocab/','https://teach-labo.github.io/merge/','https://teach-labo.github.io/writing-worksheet/');
 
 update public.games set min_role='free' where url='https://aiwritepro-bt86ffhi.manus.space/';
