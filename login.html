@@ -32,7 +32,7 @@
   <button value="in">Đăng nhập</button>
   <button value="up">Đăng ký</button>
   <p id="msg" role="status"></p>
-  <a href="./" style="text-align:center;color:inherit">Chơi game free không cần đăng nhập</a>
+  <a href="./" style="text-align:center;color:inherit">Dùng thử miễn phí, không cần đăng nhập</a>
 </form>
 <form id="v">
   <input id="code" type="password" inputmode="numeric" placeholder="Nhập mã VIP" aria-label="Mã VIP" autocomplete="off" required>
@@ -48,7 +48,7 @@ const buttons = form.querySelectorAll("button");
 const go = () => location.replace("./");
 if (!window.sb) { msg.textContent = "Chưa kết nối được Supabase (xem config.js)."; buttons.forEach(b => b.disabled = true); }
 else if (!location.search.includes("vip")) sb.auth.getUser().then(({ data }) => { if (data.user) go(); });
-if (location.search.includes("vip") && window.sb) msg.textContent = "Game này dành cho VIP. Đăng nhập hoặc nhập mã VIP.";
+if (location.search.includes("vip") && window.sb) msg.textContent = "Mục này dành cho VIP. Đăng nhập hoặc nhập mã VIP.";
 
 form.addEventListener("submit", async e => {
   e.preventDefault();

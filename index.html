@@ -330,6 +330,11 @@
   .account .theme { width:auto; justify-content:center; }
   :root[data-view="portrait"] .account #who { display:none; }
   :root[data-view="portrait"] .account .theme { width:48px; }
+  .aud { display:flex; gap:4px; padding:4px; border-radius:12px; background:var(--hover); }
+  .aud button { flex:1; min-height:38px; border:0; border-radius:9px; background:transparent; color:var(--muted); font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; white-space:nowrap; padding:4px 6px; }
+  .aud button[aria-pressed="true"] { background:var(--panel); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  :root[data-view="landscape"] .aud { flex-direction:column; flex:none; }
+  :root[data-view="portrait"] .aud { order:2; flex:1 0 100%; }
 </style>
 </head>
 <body>
@@ -343,6 +348,7 @@
       <button class="clear" id="clear" type="button" aria-label="Xóa tìm kiếm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
 
+    <div class="aud" id="aud" role="group" aria-label="Dành cho"></div>
     <nav class="nav" id="nav" aria-label="Danh mục"></nav>
 
     <div class="tools">
@@ -417,10 +423,10 @@ const IMG = {
    - url: dán link đầy đủ (https://...), link sẽ mở ở tab mới
    - desc: mô tả NGẮN, 1 câu, nói rõ cách chơi / app làm gì
    - type: phải ghi đúng 1 trong 6 tên bên dưới:
-       Mục lớn Games học tập: "Games học tập"
+       Mục lớn Games học tiếng Anh: "Games học tiếng Anh"
        Mục lớn Games giải trí: "Games giải trí"
        Mục lớn Apps gọi tên:  "Apps gọi tên"
-       Mục lớn Apps làm việc: "Apps tạo worksheet" | "Apps khác"
+       Mục lớn Apps làm việc: "Worksheet tiếng Anh" | "Apps khác"
    - color: red | yellow | green | blue | purple
    - icon: tên icon trong bảng ICONS bên dưới (bubbles, cards, mallet, egg, gem, slice,
            fish, hook, sheet, palette, trace, sparkles, race, pen, paw, cloud, fruit, grid, book, rocket, bottle, blocks, candy). Muốn icon mới thì thêm vào ICONS.
@@ -430,21 +436,23 @@ const IMG = {
    - keywords (không bắt buộc): từ khóa phụ để tìm kiếm
    ============================================================ */
 const GROUPS = [
-  { name: "Games học tập", icon: "book",      color: "blue",   types: ["Games học tập"] },
-  { name: "Games giải trí", icon: "gamepad",  color: "red",    types: ["Games giải trí"] },
-  { name: "Apps gọi tên",  icon: "megaphone", color: "yellow", types: ["Apps gọi tên"] },
-  { name: "Apps tạo worksheet", icon: "sheets", color: "green", types: ["Apps tạo worksheet"] },
-  { name: "Apps khác", icon: "toolbox", color: "purple", types: ["Apps khác"] }
+  { name: "Games học tiếng Anh", icon: "book",    color: "blue",   types: ["Games học tiếng Anh"], aud: "en" },
+  { name: "Worksheet tiếng Anh", icon: "sheets",  color: "green",  types: ["Worksheet tiếng Anh"], aud: "en" },
+  { name: "Viết tiếng Anh",      icon: "pen",     color: "purple", types: ["Viết tiếng Anh"],      aud: "en" },
+  { name: "Apps gọi tên",   icon: "megaphone", color: "yellow", types: ["Apps gọi tên"],   aud: "other" },
+  { name: "Games giải trí", icon: "gamepad",   color: "red",    types: ["Games giải trí"], aud: "other" },
+  { name: "Apps khác",      icon: "toolbox",   color: "purple", types: ["Apps khác"],      aud: "other" }
 ];
+const AUDS = [{ id: "en", name: "GV Tiếng Anh" }, { id: "other", name: "GV bộ môn khác" }];
 
 const APPS = [
-  /* ---------- Games học tập ---------- */
+  /* ---------- Games học tiếng Anh ---------- */
   {
     title: "Bóng Từ Vựng",
     desc: "Bấm bong bóng đúng nghĩa tiếng Việt.",
     url: "https://bounce-words.vercel.app/",
     img: IMG["bong-bong"],
-    icon: "bubbles", type: "Games học tập", color: "yellow",
+    icon: "bubbles", type: "Games học tiếng Anh", color: "yellow",
     keywords: "bong bóng từ vựng bounce words bong bóng từ vựng tiếng anh nghĩa tiếng việt combo"
   },
   {
@@ -452,7 +460,7 @@ const APPS = [
     desc: "Lật thẻ tìm cặp giống nhau.",
     url: "https://turn-cards.netlify.app/",
     img: IMG["memory-match"],
-    icon: "cards", type: "Games học tập", color: "purple",
+    icon: "cards", type: "Games học tiếng Anh", color: "purple",
     keywords: "lật thẻ trí nhớ từ vựng tiếng anh ez english"
   },
   {
@@ -460,7 +468,7 @@ const APPS = [
     desc: "Đập chuột chũi cầm chữ còn thiếu để ghép từ, chọn 30/45/60 giây.",
     url: "https://dapthu.netlify.app/",
     img: IMG["spelling-mole"],
-    icon: "mallet", type: "Games học tập", color: "red",
+    icon: "mallet", type: "Games học tiếng Anh", color: "red",
     keywords: "đập chuột chũi spelling đánh vần chính tả tiếng anh"
   },
   {
@@ -468,7 +476,7 @@ const APPS = [
     desc: "Hứng trứng rơi, học từ tiếng Anh.",
     url: "https://collect-eggs.netlify.app/",
     img: IMG["hung-trung"],
-    icon: "egg", type: "Games học tập", color: "yellow",
+    icon: "egg", type: "Games học tiếng Anh", color: "yellow",
     keywords: "english egg farm thu trứng gà trại gà tiếng anh"
   },
   {
@@ -476,7 +484,7 @@ const APPS = [
     desc: "Móc trứng có từ đúng nghĩa, 30 giây, 3 mạng, có bảng xếp hạng.",
     url: "https://gaptrung.vercel.app/",
     img: IMG["dao-trung-vang"],
-    icon: "gem", type: "Games học tập", color: "yellow",
+    icon: "gem", type: "Games học tiếng Anh", color: "yellow",
     keywords: "gắp trứng vàng kawaii bảng xếp hạng"
   },
   {
@@ -484,7 +492,7 @@ const APPS = [
     desc: "Chém vật thể, nghe và đọc từ.",
     url: "https://word-slice-omega.vercel.app/",
     img: IMG["ninja"],
-    icon: "slice", type: "Games học tập", color: "red",
+    icon: "slice", type: "Games học tiếng Anh", color: "red",
     keywords: "ninja word slice chém chữ chém hoa quả fruit ninja"
   },
   {
@@ -492,7 +500,7 @@ const APPS = [
     desc: "Ăn đúng từ để cá lớn dần.",
     url: "https://cabeo.vercel.app/",
     img: IMG["ca-beo"],
-    icon: "fish", type: "Games học tập", color: "blue",
+    icon: "fish", type: "Games học tiếng Anh", color: "blue",
     keywords: "đại dương cá ăn cá sinh tồn"
   },
   {
@@ -500,7 +508,7 @@ const APPS = [
     desc: "Câu cá vui, học từ vựng.",
     url: "https://cauca.netlify.app/",
     img: IMG["cau-ca"],
-    icon: "hook", type: "Games học tập", color: "green",
+    icon: "hook", type: "Games học tiếng Anh", color: "green",
     keywords: "câu cá vạn cân ocean master câu cá"
   },
 
@@ -509,7 +517,7 @@ const APPS = [
     desc: "Chọn hai hình giống nhau, nhớ từ tiếng Anh.",
     url: "https://caitlin-summer.github.io/tim-hinh-giong-nhau/",
     img: IMG["tim-hinh-giong-nhau"],
-    icon: "grid", type: "Games học tập", color: "green",
+    icon: "grid", type: "Games học tiếng Anh", color: "green",
     keywords: "chọn hình giống nhau tìm hình giống nhau nối hình ghép cặp onet pikachu từ vựng tiếng anh trí nhớ"
   },
   {
@@ -517,7 +525,7 @@ const APPS = [
     desc: "Nối hai hình giống nhau, chạm hình để nghe tiếng Anh.",
     url: "https://caitlin-summer.github.io/pikachu/",
     img: IMG["noi-thu"],
-    icon: "grid", type: "Games học tập", color: "yellow",
+    icon: "grid", type: "Games học tiếng Anh", color: "yellow",
     keywords: "nối thú pikachu nối hình giống nhau onet từ vựng tiếng anh combo"
   },
 
@@ -709,13 +717,13 @@ const APPS = [
     keywords: "xây tháp tower stack xếp tầng thả khối canh thời điểm"
   },
 
-  /* ---------- Apps tạo worksheet ---------- */
+  /* ---------- Worksheet tiếng Anh ---------- */
   {
     title: "VocabSheet",
     desc: "Nhập từ vựng, xuất worksheet PDF.",
     url: "https://checkvocab.netlify.app/",
     img: IMG["vocabsheet"],
-    icon: "sheet", type: "Apps tạo worksheet", color: "blue",
+    icon: "sheet", type: "Worksheet tiếng Anh", color: "blue",
     keywords: "kiểm tra bài worksheet từ vựng pdf bộ từ"
   },
   {
@@ -723,7 +731,7 @@ const APPS = [
     desc: "Tô màu theo số, kèm tập viết.",
     url: "https://colour-by-numbers.vercel.app/",
     img: IMG["to-mau-theo-so"],
-    icon: "palette", type: "Apps tạo worksheet", color: "yellow",
+    icon: "palette", type: "Worksheet tiếng Anh", color: "yellow",
     keywords: "tô màu theo số tô màu theo số tập viết in a4 colour by numbers xưởng worksheet"
   },
   {
@@ -731,7 +739,7 @@ const APPS = [
     desc: "Tạo phiếu A4: tập viết, nối từ, điền chữ, tô màu, đếm số.",
     url: "https://write-worksheet.vercel.app/",
     img: IMG["tracing"],
-    icon: "trace", type: "Apps tạo worksheet", color: "green",
+    icon: "trace", type: "Worksheet tiếng Anh", color: "green",
     keywords: "worksheet tổng hợp đa năng tracing trace tập viết nối từ điền chữ đọc và tô đếm số yes no phiếu logo trường"
   },
 
@@ -772,10 +780,10 @@ const APPS = [
   /* ---------- Apps khác ---------- */
   {
     title: "AI Writing",
-    desc: "AI hỗ trợ viết và sửa văn bản.",
+    desc: "AI hỗ trợ viết và sửa bài tiếng Anh.",
     url: "https://aiwritepro-bt86ffhi.manus.space/",
     img: IMG["ai-writing"],
-    icon: "pen", type: "Apps khác", color: "red",
+    icon: "pen", type: "Viết tiếng Anh", color: "red",
     keywords: "ai writing assistant pro ai trợ lý writing viết văn bản"
   },
   {
@@ -855,7 +863,10 @@ function pageSize() {
 }
 let lastPS = pageSize();
 const pager = document.getElementById("pager");
-let curGroup = GROUPS[0].name;
+let curAud = "en";
+try { if (localStorage.getItem("teachlab_aud") === "other") curAud = "other"; } catch (e) {}
+const firstGroup = () => GROUPS.find(g => g.aud === curAud).name;
+let curGroup = firstGroup();
 let curPage = 1;
 let query = "";
 
@@ -933,7 +944,8 @@ window.addEventListener("orientationchange", () => setTimeout(() => { if (pageSi
 
 function renderNav() {
   const searching = query.trim().length > 0;
-  nav.innerHTML = GROUPS.map(g => {
+  audBox.innerHTML = AUDS.map(a => `<button type="button" data-a="${a.id}" aria-pressed="${a.id === curAud}">${esc(a.name)}</button>`).join("");
+  nav.innerHTML = GROUPS.filter(g => g.aud === curAud).map(g => {
     const n = APPS.filter(a => g.types.includes(a.type)).length;
     const on = !searching && curGroup === g.name ? ' aria-current="true"' : "";
     return `<button type="button" class="nav-item group" data-g="${esc(g.name)}"${on} style="--g: var(--${esc(g.color)})">
@@ -1082,6 +1094,17 @@ document.addEventListener("keydown", e => {
   const n = pager.querySelectorAll("[data-p]").length - 2;
   if (e.key === "ArrowLeft" && curPage > 1) goPage(curPage - 1);
   if (e.key === "ArrowRight" && curPage < n) goPage(curPage + 1);
+});
+
+const audBox = document.getElementById("aud");
+audBox.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  curAud = b.dataset.a; curGroup = firstGroup(); curPage = 1;
+  try { localStorage.setItem("teachlab_aud", curAud); } catch (err) {}
+  input.value = ""; query = "";
+  render();
+  window.scrollTo({ top: 0 });
 });
 
 nav.addEventListener("click", e => {

@@ -26,7 +26,7 @@
     const allowed = new Set(failed ? [] : games.data);
     ALL.forEach(a => { a.locked = !allowed.has(a.url); });      // hiện đủ app, khoá app chưa có quyền
     document.getElementById("who").textContent = failed ? "Lỗi tải quyền" : (codeOk && me.data.role !== "owner" ? "VIP" : ({ owner: "Chủ", vip: "VIP", guest: "Khách" })[me.data.role] || "Miễn phí");
-    box.title = user ? user.email : codeOk ? "Đang dùng mã VIP" : "Bạn đang chơi với tư cách khách";
+    box.title = user ? user.email : codeOk ? "Đang dùng mã VIP" : "Bạn đang dùng thử với tư cách khách";
     const btn = document.getElementById("logout"), label = signedIn ? "Đăng xuất" : "Đăng nhập";
     btn.title = label; btn.setAttribute("aria-label", label);
     render();
@@ -45,7 +45,7 @@
     const { data: ok, error } = await sb.rpc("can_play", { game_url: url, vip_code: vipCode() });
     if (error || ok !== true) {
       if (tab) tab.close();
-      alert(error ? "Không kiểm tra được quyền, hãy thử lại." : "Tài khoản của bạn chưa có quyền chơi game này.");
+      alert(error ? "Không kiểm tra được quyền, hãy thử lại." : "Tài khoản của bạn chưa có quyền dùng mục này.");
       return load();
     }
     if (tab) tab.location.replace(url); else location.href = url;
