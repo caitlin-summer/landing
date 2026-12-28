@@ -119,3 +119,11 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.is_vip_code(text), public.can_play(text,text), public.my_games(text) from public;
 grant execute on function public.is_vip_code(text), public.can_play(text,text), public.my_games(text) to anon, authenticated;
+
+-- Chỉnh free/vip (28/12)
+update public.games set min_role = case
+  when url in ('https://caitlin-summer.github.io/merge/','https://write-worksheet.vercel.app/') then 'vip' else 'free' end
+where url in ('https://turn-cards.netlify.app/','https://collect-eggs.netlify.app/','https://caitlin-summer.github.io/hung-la/',
+  'https://caitlin-summer.github.io/dino/','https://caitlin-summer.github.io/disco/','https://caitlin-summer.github.io/snake/',
+  'https://caitlin-summer.github.io/Go-day/','https://caitlin-summer.github.io/Sort/','https://caitlin-summer.github.io/hai-qua/',
+  'https://checkvocab.netlify.app/','https://caitlin-summer.github.io/merge/','https://write-worksheet.vercel.app/');

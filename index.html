@@ -314,7 +314,15 @@
   }
   html.locked .layout { visibility:hidden; }
   .card { position:relative; }
-  .vip-tag { position:absolute; top:7px; right:7px; z-index:1; font-size:.68rem; font-weight:700; line-height:1.4; padding:2px 8px; border-radius:999px; background:#ffd43b; color:#3d2e00; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .vip-tag { position:absolute; top:8px; right:8px; z-index:1; display:flex; align-items:center; gap:4px; padding:4px 10px 4px 8px; border-radius:999px;
+    font-size:.64rem; font-weight:800; letter-spacing:.14em; line-height:1.3; color:#f7dc8c;
+    background:linear-gradient(135deg,#2b2620,#0f0d0a); border:1px solid #d4af55;
+    box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,236,170,.25); overflow:hidden; }
+  .vip-tag svg { width:13px; height:13px; fill:#f2cd6b; }
+  .vip-tag::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,transparent 35%,rgba(255,244,200,.55) 50%,transparent 65%); transform:translateX(-120%); animation:vip-shine 3.6s ease-in-out infinite; }
+  @keyframes vip-shine { 0%,60% { transform:translateX(-120%); } 90%,100% { transform:translateX(120%); } }
+  .locked-app .thumb { box-shadow:0 0 0 2px #d4af55, 0 6px 16px rgba(170,130,30,.25); }
+  @media (prefers-reduced-motion:reduce) { .vip-tag::after { display:none; } }
   .account { display:flex; align-items:center; gap:var(--s2); }
   .account #who { flex:1; text-align:center; font-size:.8rem; color:var(--muted); }
   .account .theme { width:auto; justify-content:center; }
@@ -510,14 +518,6 @@ const APPS = [
     img: IMG["noi-thu"],
     icon: "grid", type: "Games học tập", color: "yellow",
     keywords: "nối thú pikachu nối hình giống nhau onet từ vựng tiếng anh combo"
-  },
-  {
-    title: "Bắn Quái Vật",
-    desc: "Chạm vào quái vật đang nảy mang đúng từ tiếng Anh để bắn, có bảng xếp hạng.",
-    url: "https://caitlin-summer.github.io/shooting-monster/",
-    img: IMG["quai-vat-cute"],
-    icon: "rocket", type: "Games học tập", color: "purple",
-    keywords: "quái vật cute shooting monster bắn quái vật global success nghe từ vựng tiếng anh"
   },
 
   /* ---------- Games giải trí ---------- */
@@ -726,12 +726,12 @@ const APPS = [
     keywords: "tô màu theo số tô màu theo số tập viết in a4 colour by numbers xưởng worksheet"
   },
   {
-    title: "Tracing Worksheet",
-    desc: "Phiếu tập viết A4 từ danh sách từ.",
+    title: "Worksheet Đa Năng",
+    desc: "Tạo phiếu A4: tập viết, nối từ, điền chữ, tô màu, đếm số.",
     url: "https://write-worksheet.vercel.app/",
     img: IMG["tracing"],
     icon: "trace", type: "Apps tạo worksheet", color: "green",
-    keywords: "tracing trace tập viết phiếu logo trường"
+    keywords: "worksheet tổng hợp đa năng tracing trace tập viết nối từ điền chữ đọc và tô đếm số yes no phiếu logo trường"
   },
 
   /* ---------- Apps gọi tên ---------- */
@@ -915,7 +915,7 @@ function cardHTML(a, terms) {
   return `
     <a class="card${a.locked ? " locked-app" : ""}" ${a.locked ? 'href="login.html?vip"' : `href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"`} style="--accent: var(--${esc(a.color || "blue")})">
       ${src ? `<div class="thumb"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ""}
-      ${a.locked ? `<span class="vip-tag">🔒 VIP</span>` : ""}
+      ${a.locked ? `<span class="vip-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 11H5z"/><path d="M5 20h14v1.6H5z"/></svg>VIP</span>` : ""}
       <div class="row">
         <div class="text">
           <h3>${highlight(a.title.trim(), terms)}<span class="sr-only">${a.locked ? " (cần VIP)" : " (mở ở tab mới)"}</span></h3>
