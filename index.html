@@ -439,7 +439,7 @@ const GROUPS = [
   { name: "Games học tiếng Anh", icon: "book",    color: "blue",   types: ["Games học tiếng Anh"], aud: "en" },
   { name: "Worksheet tiếng Anh", icon: "sheets",  color: "green",  types: ["Worksheet tiếng Anh"], aud: "en" },
   { name: "Viết tiếng Anh",      icon: "pen",     color: "purple", types: ["Viết tiếng Anh"],      aud: "en" },
-  { name: "Apps gọi tên",   icon: "megaphone", color: "yellow", types: ["Apps gọi tên"],   aud: "other" },
+  { name: "Apps gọi tên",   icon: "megaphone", color: "yellow", types: ["Apps gọi tên"],   aud: "all" },
   { name: "Games giải trí", icon: "gamepad",   color: "red",    types: ["Games giải trí"], aud: "other" },
   { name: "Apps khác",      icon: "toolbox",   color: "purple", types: ["Apps khác"],      aud: "other" }
 ];
@@ -865,7 +865,8 @@ let lastPS = pageSize();
 const pager = document.getElementById("pager");
 let curAud = "en";
 try { if (localStorage.getItem("teachlab_aud") === "other") curAud = "other"; } catch (e) {}
-const firstGroup = () => GROUPS.find(g => g.aud === curAud).name;
+const inAud = g => g.aud === curAud || g.aud === "all";
+const firstGroup = () => GROUPS.find(g => inAud(g)).name;
 let curGroup = firstGroup();
 let curPage = 1;
 let query = "";
@@ -945,7 +946,7 @@ window.addEventListener("orientationchange", () => setTimeout(() => { if (pageSi
 function renderNav() {
   const searching = query.trim().length > 0;
   audBox.innerHTML = AUDS.map(a => `<button type="button" data-a="${a.id}" aria-pressed="${a.id === curAud}">${esc(a.name)}</button>`).join("");
-  nav.innerHTML = GROUPS.filter(g => g.aud === curAud).map(g => {
+  nav.innerHTML = GROUPS.filter(inAud).map(g => {
     const n = APPS.filter(a => g.types.includes(a.type)).length;
     const on = !searching && curGroup === g.name ? ' aria-current="true"' : "";
     return `<button type="button" class="nav-item group" data-g="${esc(g.name)}"${on} style="--g: var(--${esc(g.color)})">
