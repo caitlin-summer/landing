@@ -993,13 +993,14 @@ function computeFit() {
   const minCs = portrait ? 80 : 64, maxCs = portrait ? 150 : 130, label = portrait ? 48 : 42;
   let best = null;
   if (portrait) {
-    const c = Math.max(2, Math.min(mw < 520 ? 3 : 6, Math.floor((mw + gap) / (minCs + gap))));
-    const csW = Math.floor(Math.min(maxCs, (mw - (c - 1) * gap) / c));
-    let rows = Math.max(1, Math.floor((avail + gap) / (csW + label + gap)));
-    let cs = csW;
-    const cs2 = Math.floor((avail - rows * gap) / (rows + 1) - label);       // thêm 1 hàng nếu thu nhỏ ảnh vẫn đủ rõ
-    if (cs2 >= 100) { rows++; cs = Math.min(csW, cs2); }
-    best = { n: c * rows, cs, c };
+    const cand = c => {
+      const csW = Math.floor(Math.min(190, (mw - (c - 1) * gap) / c));
+      const rows = Math.max(2, Math.floor((avail + gap) / (csW + label + gap)));
+      return { n: c * rows, cs: Math.floor(Math.min(csW, (avail - (rows - 1) * gap) / rows - label)), c };
+    };
+    const c3 = cand(Math.max(2, Math.min(mw < 520 ? 3 : 6, Math.floor((mw + gap) / (minCs + gap)))));
+    const c2 = cand(2);
+    best = (c2.cs > c3.cs * 1.2 && mw < 520) ? c2 : c3;
   }
   for (let rows = 5; rows >= 1 && !best; rows--) {
     const csH = Math.min(maxCs, (avail - (rows - 1) * gap) / rows - label);
