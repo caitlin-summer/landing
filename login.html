@@ -20,6 +20,13 @@
   button{cursor:pointer}
   [hidden]{display:none}
   button[value="in"]{background:var(--ink);color:var(--panel);font-weight:600}
+  .contact{background:#fff7dc;border:2px solid #e3b93c;border-radius:16px;padding:14px;display:grid;gap:10px;text-align:center}
+  .contact[hidden]{display:none}
+  .contact b{font-size:1rem}
+  .contact span{font-size:.85rem;color:#5b4a14}
+  .contact .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .contact a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;color:#fff;font-weight:700;text-decoration:none}
+  .contact a.z{background:#0068ff}.contact a.f{background:#1877f2}
   #google{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;background:#fff;color:#1f1f1f;border:2px solid #4285f4;font-weight:600;font-size:1.02rem;box-shadow:0 2px 8px rgba(66,133,244,.25)}
   #google[hidden]{display:none}
   #google svg{width:24px;height:24px;flex:none}
@@ -48,6 +55,7 @@
   <button>Vào bằng mã VIP</button>
   <p id="vmsg" role="status"></p>
 </form>
+<div class="contact" id="contact" hidden><b>Muốn dùng VIP? Liên hệ nạp</b><span id="cnote"></span><div class="row"><a class="z" id="cz" target="_blank" rel="noopener" hidden>Zalo</a><a class="f" id="cf" target="_blank" rel="noopener" hidden>Facebook</a></div></div>
 <p style="text-align:center;font-size:13px;margin:14px 0"><a href="privacy.html" style="color:var(--muted)">Chính sách quyền riêng tư</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -102,6 +110,11 @@ document.getElementById("v").addEventListener("submit", async e => {
   if (data === true) { try { localStorage.setItem("caitlin_vip", code); go(); } catch (err) { vmsg.textContent = "Trình duyệt đang chặn lưu dữ liệu."; } }
   else vmsg.textContent = error ? "Lỗi mạng, hãy thử lại." : "Mã không đúng.";
 });
+</script>
+<script>
+(function(){ var c=window.TL_CONTACT||{}, z=document.getElementById("cz"), f=document.getElementById("cf");
+  if(c.zalo){z.href=c.zalo;z.hidden=false;} if(c.facebook){f.href=c.facebook;f.hidden=false;}
+  if(c.zalo||c.facebook){document.getElementById("cnote").textContent=c.note||"";document.getElementById("contact").hidden=false;} })();
 </script>
 </body>
 </html>
