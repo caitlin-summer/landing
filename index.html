@@ -441,6 +441,10 @@
   :root[data-view="portrait"] .card h3, :root[data-compact] .card h3 { font-size:.72rem; }
   :root[data-view="portrait"] .thumb, :root[data-compact] .thumb { border-radius:13px; }
   :root[data-view="portrait"] .sub-title, :root[data-compact] .sub-title { display:none; }
+  /* Nút Sửa trang: trên điện thoại chỉ là nút tròn nhỏ ở góc, không che thẻ */
+  :root[data-view="portrait"] body:not(.editing) .editbar, :root[data-compact] body:not(.editing) .editbar { right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); }
+  :root[data-view="portrait"] body:not(.editing) .editbar .main-btn, :root[data-compact] body:not(.editing) .editbar .main-btn { font-size:0; width:36px; height:36px; min-height:0; padding:0; border-radius:50%; opacity:.55; box-shadow:none; display:grid; place-items:center; }
+  :root[data-view="portrait"] body:not(.editing) .editbar .main-btn::before, :root[data-compact] body:not(.editing) .editbar .main-btn::before { content:"✏️"; font-size:16px; }
 </style>
 </head>
 <body>
