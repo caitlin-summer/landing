@@ -89,7 +89,6 @@ insert into public.games (url, min_role) values
   ('https://teach-labo.github.io/cho-duoi/', 'free'),
   ('https://teach-labo.github.io/duoi-cuu/', 'vip'),
   ('https://teach-labo.github.io/hai-qua/', 'vip'),
-  ('https://aiwritepro-bt86ffhi.manus.space/', 'vip'),
   ('https://teach-labo.github.io/vi-tien/', 'vip'),
   ('https://teach-labo.github.io/tap-noi/', 'free');
 
@@ -128,4 +127,3 @@ where url in ('https://teach-labo.github.io/match/','https://teach-labo.github.i
   'https://teach-labo.github.io/Go-day/','https://teach-labo.github.io/Sort/','https://teach-labo.github.io/hai-qua/',
   'https://teach-labo.github.io/check-vocab/','https://teach-labo.github.io/merge/','https://teach-labo.github.io/writing-worksheet/');
 
-update public.games set min_role='free' where url='https://aiwritepro-bt86ffhi.manus.space/';
