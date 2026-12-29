@@ -437,6 +437,7 @@
   :root[data-compact] .nav-item .lbl { white-space:nowrap; text-align:left; }
   :root[data-compact] .main { padding-top:56px; padding-bottom:6px; }
   :root[data-view="portrait"] .grid, :root[data-compact] .grid { --gap:10px; width:100%; max-width:none !important; gap:var(--gap); justify-content:center; }
+  :root[data-view="portrait"] .grid, :root[data-compact] .grid { max-width:calc(var(--fcols,3) * var(--fcs,100px) + (var(--fcols,3) - 1) * 10px + 1px) !important; margin-inline:auto; }
   :root[data-view="portrait"] .grid .card, :root[data-compact] .grid .card { width:var(--fcs,100px) !important; gap:4px; }
   :root[data-view="portrait"] .card h3, :root[data-compact] .card h3 { font-size:.72rem; }
   :root[data-view="portrait"] .thumb, :root[data-compact] .thumb { border-radius:13px; }
@@ -974,7 +975,7 @@ const pageNote = document.getElementById("pageNote");
 const input = document.getElementById("q");
 const clearBtn = document.getElementById("clear");
 /* Số app mỗi trang: máy tính 10 (5×2), điện thoại dọc 6 (2×3), điện thoại ngang 6 (3×2). Mục nào ít hơn thì không hiện nút chuyển trang */
-let FIT = { n: 6, cs: 100 };
+let FIT = { n: 6, cs: 100, c: 3 };
 function pageSize() {
   const R = document.documentElement;
   if (R.dataset.view === "landscape" && !R.hasAttribute("data-compact")) return 10;
@@ -997,18 +998,18 @@ function computeFit() {
     let rows = Math.max(1, Math.floor((avail + gap) / (csW + label + gap)));
     let cs = csW;
     const cs2 = Math.floor((avail - rows * gap) / (rows + 1) - label);       // thêm 1 hàng nếu thu nhỏ ảnh vẫn đủ rõ
-    if (cs2 >= 76) { rows++; cs = Math.min(csW, cs2); }
-    best = { n: c * rows, cs };
+    if (cs2 >= 100) { rows++; cs = Math.min(csW, cs2); }
+    best = { n: c * rows, cs, c };
   }
   for (let rows = 5; rows >= 1 && !best; rows--) {
     const csH = Math.min(maxCs, (avail - (rows - 1) * gap) / rows - label);
     if (csH < minCs && rows > 1) continue;
     const c = Math.max(2, Math.min(6, Math.floor((mw + gap) / (Math.max(csH, minCs) + gap))));
     const cs = Math.floor(Math.min(maxCs, Math.max(csH, minCs), (mw - (c - 1) * gap) / c));
-    best = { n: c * rows, cs };
+    best = { n: c * rows, cs, c };
   }
-  const changed = best.n !== FIT.n || best.cs !== FIT.cs;
-  FIT = best; R.style.setProperty("--fcs", best.cs + "px");
+  const changed = best.n !== FIT.n || best.cs !== FIT.cs || best.c !== FIT.c;
+  FIT = best; R.style.setProperty("--fcs", best.cs + "px"); R.style.setProperty("--fcols", best.c);
   return changed;
 }
 let lastPS = pageSize();
