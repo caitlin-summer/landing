@@ -20,6 +20,11 @@
   button{cursor:pointer}
   [hidden]{display:none}
   button[value="in"]{background:var(--ink);color:var(--panel);font-weight:600}
+  #google{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;background:#fff;color:#1f1f1f;border:2px solid #4285f4;font-weight:600;font-size:1.02rem;box-shadow:0 2px 8px rgba(66,133,244,.25)}
+  #google[hidden]{display:none}
+  #google svg{width:24px;height:24px;flex:none}
+  .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.8rem}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
   p{margin:0;min-height:1.4em;text-align:center;color:var(--muted);font-size:.9rem}
 </style>
 </head>
@@ -28,9 +33,11 @@
   <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjI0IiBmaWxsPSIjMmYzMzQ3Ii8+PHBhdGggZD0iTTQwIDM4aDIwdjEzbDE5IDI5cTUgMTAtNyAxMEgyOHEtMTIgMC03LTEwbDE5LTI5eiIgZmlsbD0iI2ZhZjdmMCIvPjxwYXRoIGQ9Ik0yOSA2OHExMC02IDIxIDB0MjEgMGw4IDEycTUgMTAtNyAxMEgyOHEtMTIgMC03LTEweiIgZmlsbD0iIzdjZDljMCIvPjxjaXJjbGUgY3g9IjQyIiBjeT0iNzMiIHI9IjMuNiIgZmlsbD0iIzJmMzM0NyIvPjxjaXJjbGUgY3g9IjU4IiBjeT0iNzMiIHI9IjMuNiIgZmlsbD0iIzJmMzM0NyIvPjxwYXRoIGQ9Ik00NSA4MHE1IDUgMTAgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmYzMzQ3IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iODAiIHI9IjMiIGZpbGw9IiNmZjlmYjIiLz48Y2lyY2xlIGN4PSI2NSIgY3k9IjgwIiByPSIzIiBmaWxsPSIjZmY5ZmIyIi8+PHBhdGggZD0iTTM4IDI4aDI0djExSDM4eiIgZmlsbD0iI2U5YjkzZiIvPjxwYXRoIGQ9Ik01MCA5IDgyIDIzIDUwIDM3IDE4IDIzeiIgZmlsbD0iI2ZiZDk2YSIgc3Ryb2tlPSIjZmJkOTZhIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNzUgMjZ2MTciIHN0cm9rZT0iI2ZmOGE4MCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9Ijc1IiBjeT0iNDYiIHI9IjQuNSIgZmlsbD0iI2ZmOGE4MCIvPjwvc3ZnPg==" alt="" width="76" height="76" style="display:block;margin:0 auto">
   <h1>TeachLab</h1>
   <p style="text-transform:uppercase;letter-spacing:.14em;font-size:.7rem;font-weight:600">Tools for Teachers</p>
-  <button type="button" id="google" hidden>Đăng nhập bằng Google</button>
+  <button type="button" id="google" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Đăng nhập bằng Gmail</button>
+  <div class="or" id="or" hidden>hoặc dùng email và mật khẩu</div>
   <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
   <input id="pass" type="password" placeholder="Mật khẩu (từ 6 ký tự)" aria-label="Mật khẩu" autocomplete="current-password" minlength="6" required>
+  <input id="pass2" type="password" placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu" autocomplete="new-password" hidden>
   <button value="in">Đăng nhập</button>
   <button value="up">Đăng ký</button>
   <p id="msg" role="status"></p>
@@ -56,6 +63,13 @@ if (location.search.includes("vip") && window.sb) msg.textContent = "Mục này 
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const up = e.submitter && e.submitter.value === "up";
+  const pass2 = document.getElementById("pass2");
+  if (up && pass2.hidden) {            // lần bấm Đăng ký đầu: hiện ô nhập lại mật khẩu
+    pass2.hidden = false; pass2.focus();
+    msg.textContent = "Nhập lại mật khẩu rồi bấm Đăng ký lần nữa."; return;
+  }
+  if (!up && !pass2.hidden) { pass2.hidden = true; pass2.value = ""; }
+  if (up && pass2.value !== document.getElementById("pass").value) { msg.textContent = "Hai mật khẩu chưa giống nhau, hãy nhập lại."; pass2.focus(); return; }
   const cred = { email: document.getElementById("email").value.trim(), password: document.getElementById("pass").value };
   buttons.forEach(b => b.disabled = true); msg.textContent = "Đang xử lý…";
   try {
@@ -72,7 +86,7 @@ form.addEventListener("submit", async e => {
 /* Nút Google chỉ hiện khi Supabase đã bật đăng nhập Google */
 const google = document.getElementById("google"), conf = window.CAITLIN_SUPABASE || {};
 if (window.sb) fetch(conf.url + "/auth/v1/settings", { headers: { apikey: conf.anonKey } })
-  .then(r => r.json()).then(s => { google.hidden = !(s.external && s.external.google); }).catch(() => {});
+  .then(r => r.json()).then(s => { google.hidden = document.getElementById("or").hidden = !(s.external && s.external.google); }).catch(() => {});
 google.addEventListener("click", async () => {
   const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href.split(/[?#]/)[0] } });
   if (error) msg.textContent = "Không mở được đăng nhập Google, hãy thử lại.";

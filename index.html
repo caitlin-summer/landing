@@ -405,6 +405,42 @@
   .editor .more button { min-height:36px; border:0; background:none; color:var(--muted); font:inherit; font-size:.82rem; font-weight:600; cursor:pointer; }
   .editor .more .danger { color:#d0342c; }
 
+
+  /* ---------- Màn dọc và điện thoại ngang: vừa khít 1 màn hình, nhiều thì chuyển trang ---------- */
+  :root[data-view="portrait"] .sidebar { padding-top:calc(6px + env(safe-area-inset-top,0px)); padding-bottom:6px; gap:6px 8px; }
+  :root[data-view="portrait"] .brand { font-size:1.15rem; }
+  :root[data-view="portrait"] .tagline { font-size:.5rem; margin-top:2px; }
+  :root[data-view="portrait"] .logo { gap:8px; }
+  :root[data-view="portrait"] .logo .mark { width:34px; height:34px; }
+  :root[data-view="portrait"] .search input { min-height:38px; }
+  :root[data-view="portrait"] .aud button { min-height:34px; padding-top:4px; padding-bottom:4px; }
+  :root[data-view="portrait"] .theme { width:40px; height:40px; min-height:40px; }
+  :root[data-view="portrait"] .nav-item { min-height:38px; padding-top:3px; padding-bottom:3px; font-size:.84rem; }
+  :root[data-view="portrait"] .nav-item .ni { width:26px; height:26px; }
+  :root[data-view="portrait"] .main { padding-top:10px; padding-bottom:8px; }
+  :root[data-view="portrait"] .page-head, :root[data-compact] .page-head { display:none; }
+  :root[data-view="portrait"] .pager, :root[data-compact] .pager { margin:8px 0 0; }
+  :root[data-view="portrait"] .pg { min-height:36px; }
+  :root[data-compact] .logo .mark { width:30px; height:30px; }
+  :root[data-compact] .tagline { display:none; }
+  :root[data-compact] .logo { display:flex; align-items:center; justify-content:center; gap:8px; }
+  :root[data-compact] .logo .mark { margin:0; }
+  :root[data-compact] .aud { flex-direction:row; }
+  :root[data-compact] .aud button { font-size:.68rem; padding-left:2px; padding-right:2px; }
+  :root[data-compact] .nav-item .n { display:none; }
+  :root[data-compact] .theme { font-size:.72rem; white-space:nowrap; gap:6px; min-height:34px; padding-top:4px; padding-bottom:4px; }
+  :root[data-compact] .sidebar { gap:8px; padding-top:8px; padding-bottom:8px; overflow-y:auto; }
+  :root[data-compact] .search input { min-height:34px; }
+  :root[data-compact] .aud button { min-height:30px; padding-top:3px; padding-bottom:3px; }
+  :root[data-compact] .nav-item { min-height:34px; padding-top:2px; padding-bottom:2px; font-size:.78rem; }
+  :root[data-compact] .nav-item .ni { width:24px; height:24px; }
+  :root[data-compact] .nav-item .lbl { white-space:nowrap; text-align:left; }
+  :root[data-compact] .main { padding-top:56px; padding-bottom:6px; }
+  :root[data-view="portrait"] .grid, :root[data-compact] .grid { --gap:10px; width:100%; max-width:none !important; gap:var(--gap); justify-content:center; }
+  :root[data-view="portrait"] .grid .card, :root[data-compact] .grid .card { width:var(--fcs,100px) !important; gap:4px; }
+  :root[data-view="portrait"] .card h3, :root[data-compact] .card h3 { font-size:.72rem; }
+  :root[data-view="portrait"] .thumb, :root[data-compact] .thumb { border-radius:13px; }
+  :root[data-view="portrait"] .sub-title, :root[data-compact] .sub-title { display:none; }
 </style>
 </head>
 <body>
@@ -934,10 +970,42 @@ const pageNote = document.getElementById("pageNote");
 const input = document.getElementById("q");
 const clearBtn = document.getElementById("clear");
 /* Số app mỗi trang: máy tính 10 (5×2), điện thoại dọc 6 (2×3), điện thoại ngang 6 (3×2). Mục nào ít hơn thì không hiện nút chuyển trang */
+let FIT = { n: 6, cs: 100 };
 function pageSize() {
   const R = document.documentElement;
-  if (R.dataset.view === "landscape") return R.hasAttribute("data-compact") ? 6 : 10;
-  return 6;
+  if (R.dataset.view === "landscape" && !R.hasAttribute("data-compact")) return 10;
+  return FIT.n;
+}
+/* Tính số cột × hàng và cỡ ảnh để vừa khít chiều cao màn hình (dọc và điện thoại ngang) */
+function computeFit() {
+  const R = document.documentElement, main = document.querySelector(".main"), g = document.getElementById("grid");
+  if (R.dataset.view === "landscape" && !R.hasAttribute("data-compact")) { R.style.removeProperty("--fcs"); return false; }
+  const cs0 = getComputedStyle(main), gap = 10;
+  const mw = main.clientWidth - parseFloat(cs0.paddingLeft) - parseFloat(cs0.paddingRight);
+  const top = g.getBoundingClientRect().top + window.scrollY;
+  const portrait = R.dataset.view === "portrait";
+  const avail = window.innerHeight - top - (portrait ? 68 : 52);       // chừa chỗ nút chuyển trang
+  const minCs = portrait ? 80 : 64, maxCs = portrait ? 150 : 130, label = portrait ? 48 : 42;
+  let best = null;
+  if (portrait) {
+    const c = Math.max(2, Math.min(mw < 520 ? 3 : 6, Math.floor((mw + gap) / (minCs + gap))));
+    const csW = Math.floor(Math.min(maxCs, (mw - (c - 1) * gap) / c));
+    let rows = Math.max(1, Math.floor((avail + gap) / (csW + label + gap)));
+    let cs = csW;
+    const cs2 = Math.floor((avail - rows * gap) / (rows + 1) - label);       // thêm 1 hàng nếu thu nhỏ ảnh vẫn đủ rõ
+    if (cs2 >= 76) { rows++; cs = Math.min(csW, cs2); }
+    best = { n: c * rows, cs };
+  }
+  for (let rows = 5; rows >= 1 && !best; rows--) {
+    const csH = Math.min(maxCs, (avail - (rows - 1) * gap) / rows - label);
+    if (csH < minCs && rows > 1) continue;
+    const c = Math.max(2, Math.min(6, Math.floor((mw + gap) / (Math.max(csH, minCs) + gap))));
+    const cs = Math.floor(Math.min(maxCs, Math.max(csH, minCs), (mw - (c - 1) * gap) / c));
+    best = { n: c * rows, cs };
+  }
+  const changed = best.n !== FIT.n || best.cs !== FIT.cs;
+  FIT = best; R.style.setProperty("--fcs", best.cs + "px");
+  return changed;
 }
 let lastPS = pageSize();
 const pager = document.getElementById("pager");
@@ -1019,8 +1087,10 @@ function fitScreen() {
   const total = grids.reduce((a, g) => a + Math.ceil(g.children.length / cols), 0);
   main.classList.remove("fit");
 }
-window.addEventListener("resize", () => { if (pageSize() !== lastPS) render(); else fitScreen(); });
-window.addEventListener("orientationchange", () => setTimeout(() => { if (pageSize() !== lastPS) render(); else fitScreen(); }, 150));
+function refit() { if (computeFit() || pageSize() !== lastPS) render(); else fitScreen(); }
+window.addEventListener("resize", refit);
+window.addEventListener("orientationchange", () => setTimeout(refit, 150));
+if (window.ResizeObserver) new ResizeObserver(() => refit()).observe(document.querySelector(".sidebar"));
 
 function renderNav() {
   const searching = query.trim().length > 0;
@@ -1035,6 +1105,7 @@ function renderNav() {
 }
 
 function render() {
+  computeFit();
   const terms = fold(query).split(/\s+/).filter(Boolean);
   const searching = terms.length > 0;
   const match = a => {
