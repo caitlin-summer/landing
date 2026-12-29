@@ -3,7 +3,7 @@
   const toLogin = () => location.replace("login.html");
   if (!window.sb) return toLogin();
 
-  const box = document.getElementById("account");
+  const $ = id => document.getElementById(id);
   const vipCode = () => { try { return localStorage.getItem("caitlin_vip"); } catch (e) { return null; } };
   let signedIn = false;                                       // có tài khoản hoặc đã nhập mã VIP
 
@@ -26,16 +26,34 @@
     const failed = me.error || games.error;
     const allowed = new Set(failed ? [] : games.data);
     const role = failed ? "" : me.data.role === "owner" ? "owner" : codeOk || me.data.role === "vip" ? "vip" : me.data.role;
-    document.getElementById("who").textContent = failed ? "Lỗi tải quyền" : ({ owner: "Chủ", vip: "VIP", guest: "Khách" })[role] || "Miễn phí";
     // hiện đủ app (đã áp phần chủ sửa), khoá app chưa có quyền, gắn nhãn app VIP
     TLEdit.load({ edits: edits.data || [], allowed, vips: new Set(vips.data || []), role });
-    box.title = user ? user.email : codeOk ? "Đang dùng mã VIP" : "Bạn đang dùng thử với tư cách khách";
-    const btn = document.getElementById("logout"), label = signedIn ? "Đăng xuất" : "Đăng nhập";
-    btn.title = label; btn.setAttribute("aria-label", label);
+    showProfile(user, role, failed);
     render();
     if (failed) document.getElementById("empty").textContent = "Không tải được quyền thành viên. Hãy tải lại trang.";
     document.documentElement.classList.remove("locked");
   }
+
+  /* Góc tài khoản: tên, gmail, hạng thành viên */
+  function showProfile(user, role, failed) {
+    const meta = (user && user.user_metadata) || {};
+    const email = (user && user.email) || "";
+    const name = meta.full_name || meta.name || email.split("@")[0] || (role === "vip" ? "Khách VIP" : "Khách");
+    const initial = (signedIn && [...name][0] || "?").toUpperCase();
+    const badge = role === "owner" ? "CHỦ" : role === "vip" ? "VIP" : "";
+    $("meName").textContent = signedIn ? name : "Đăng nhập";
+    $("meAva").textContent = $("pAva").textContent = initial;
+    $("meBadge").hidden = !badge;
+    $("meBadge").textContent = badge;
+    $("meBadge").className = role === "owner" ? "badge-owner" : "badge-vip";
+    $("pName").textContent = name;
+    $("pEmail").textContent = email || (signedIn ? "Đang dùng mã VIP" : "Bạn đang dùng thử với tư cách khách");
+    $("who").textContent = failed ? "Lỗi tải quyền" : ({ owner: "👑 Chủ trang", vip: "👑 Thành viên VIP", guest: "Tài khoản khách" })[role] || "Thành viên miễn phí";
+    $("getVip").hidden = role !== "free" && role !== "guest";
+    $("logout").textContent = signedIn ? "Đăng xuất" : "Đăng nhập";
+  }
+  $("me").addEventListener("click", () => $("profile").showModal());
+  $("profile").addEventListener("click", e => { if (e.target === $("profile") || e.target.closest("[data-close]")) $("profile").close(); });
 
   /* Kiểm tra quyền lần nữa khi bấm vào game */
   async function play(e) {

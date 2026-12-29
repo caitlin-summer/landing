@@ -30,40 +30,45 @@
     const list = merged().filter(a => TL.editing || !a.hidden);
     list.forEach(a => { a.locked = !state.allowed.has(a.url); a.vip = state.vips.has(a.url); });
     APPS.splice(0, APPS.length, ...list);
-    $("roleBar").hidden = !(owner || state.role === "vip");
-    $("roleChip").textContent = owner ? "CHỦ" : "VIP ✓";
-    $("editToggle").hidden = !owner;
-    $("editToggle").textContent = TL.editing ? "✅ Xong" : "✏️ Sửa trang";
+    $("editbar").hidden = !owner;
+    $("editToggle").textContent = TL.editing ? "Xong" : "✏️ Sửa trang";
     $("editToggle").setAttribute("aria-pressed", String(TL.editing));
-    $("addApp").hidden = !TL.editing;
+    $("addApp").hidden = $("editHint").hidden = !TL.editing;
     document.body.classList.toggle("editing", TL.editing);
     render();
   }
 
   /* ---------- Hộp sửa ---------- */
   const dlg = document.createElement("dialog");
-  dlg.className = "edit-box";
+  dlg.className = "sheet editor";
   dlg.innerHTML = `<form novalidate>
+    <button type="button" class="x" data-act="cancel" aria-label="Đóng">✕</button>
     <h2></h2>
-    <label>Tên app<input name="title" maxlength="80"></label>
-    <label>Link<input name="url" type="url" placeholder="https://..." maxlength="500"></label>
-    <label>Mục<select name="type">${TYPES.map(t => `<option>${esc(t)}</option>`).join("")}</select></label>
-    <label>Mô tả ngắn (để tìm kiếm)<input name="desc" maxlength="200"></label>
-    <label>Ảnh bìa (bỏ trống nếu giữ nguyên)<input name="file" type="file" accept="image/*"></label>
-    <label class="check"><input name="vip" type="checkbox"> Chỉ VIP mới vào được</label>
+    <label class="pic"><span class="frame"></span><small>Đổi ảnh bìa</small><input name="file" type="file" accept="image/*"></label>
+    <label class="field"><span>Tên app</span><input name="title" maxlength="80" autocomplete="off"></label>
+    <label class="field"><span>Link</span><input name="url" type="url" placeholder="https://..." maxlength="500"></label>
+    <fieldset><legend>Mục</legend><div class="chips">${TYPES.map(t => `<label><input type="radio" name="type" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></fieldset>
+    <label class="field"><span>Mô tả ngắn (để tìm kiếm)</span><input name="desc" maxlength="200" autocomplete="off"></label>
+    <label class="switch">👑 Chỉ VIP mới vào được<input name="vip" type="checkbox" role="switch"></label>
     <p class="msg" role="alert"></p>
-    <div class="btns">
+    <button type="submit" class="btn main-btn save">Lưu thay đổi</button>
+    <div class="more">
       <button type="button" data-act="hide"></button>
       <button type="button" data-act="reset">Về bản gốc</button>
-      <button type="button" data-act="delete">Xoá hẳn</button>
-      <button type="button" data-act="cancel">Huỷ</button>
-      <button type="submit">Lưu</button>
+      <button type="button" class="danger" data-act="delete">Xoá hẳn</button>
     </div>
   </form>`;
   document.body.appendChild(dlg);
   const form = dlg.querySelector("form"), f = form.elements, msg = dlg.querySelector(".msg");
   const btn = act => dlg.querySelector(`[data-act="${act}"]`);
   let cur = null, busy = false;
+  const frame = dlg.querySelector(".frame");
+  const preview = src => { frame.innerHTML = src ? `<img src="${esc(src)}" alt="">` : "＋"; };
+  f.file.addEventListener("change", async () => {
+    if (!f.file.files[0]) return;
+    try { preview(await readImage(f.file.files[0])); msg.textContent = ""; }
+    catch (e) { msg.textContent = e.message; }
+  });
 
   function open(a) {
     cur = a;
@@ -75,11 +80,13 @@
     f.type.value = a ? a.type : (GROUPS.find(g => g.name === curGroup) || GROUPS[0]).types[0];
     f.desc.value = a ? a.desc || "" : "";
     f.vip.checked = !!(a && a.vip);
+    preview(a && a.img);
     btn("hide").hidden = !a;
     btn("hide").textContent = a && a.hidden ? "Hiện lại" : "Ẩn khỏi trang";
     btn("reset").hidden = !(a && a.base && state.edits.some(e => e.key === a.key));
     btn("delete").hidden = !(a && !a.base);
     dlg.showModal();
+    dlg.scrollTop = 0;
   }
 
   /* Cắt ảnh thành hình vuông 480px rồi nén lại cho nhẹ */
@@ -134,6 +141,7 @@
   });
 
   dlg.addEventListener("click", e => {
+    if (e.target === dlg) return dlg.close();
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const act = b.dataset.act;
