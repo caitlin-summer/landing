@@ -342,6 +342,25 @@
   :root[data-view="portrait"] .logo .mark { grid-row:span 2; width:40px; height:40px; margin:0; }
   :root[data-view="portrait"] .logo .tagline { text-align:left; font-size:.52rem; margin-top:2px; }
   :root[data-compact] .logo .mark { width:40px; height:40px; margin-bottom:2px; }
+  /* ---------- Nhãn VIP / Chủ và chế độ sửa trang ---------- */
+  .vip-app .thumb { box-shadow:0 0 0 2px #d4af55, 0 6px 16px rgba(170,130,30,.25); }
+  .role-bar { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin-top:4px; }
+  .role-bar[hidden], .role-bar [hidden] { display:none; }
+  .role-chip { padding:4px 14px; border-radius:999px; font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#f7dc8c; background:linear-gradient(135deg,#2b2620,#0f0d0a); border:1px solid #d4af55; }
+  .role-bar button, .edit-box button { min-height:36px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; }
+  .role-bar button[aria-pressed="true"], .edit-box button[type="submit"] { background:var(--ink); color:var(--panel); border-color:var(--ink); }
+  .thumb.ph { display:flex; align-items:center; justify-content:center; background:var(--hover); font-size:2.6rem; font-weight:700; color:var(--muted); }
+  .editing .card .thumb { outline:2px dashed var(--focus); outline-offset:3px; }
+  .hidden-app .thumb { opacity:.35; }
+  .off-tag { position:absolute; top:8px; left:8px; z-index:1; padding:3px 8px; border-radius:999px; font-size:.64rem; font-weight:800; background:var(--ink); color:var(--panel); }
+  .edit-box { width:min(420px, calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--panel); color:var(--ink); }
+  .edit-box::backdrop { background:rgba(0,0,0,.5); }
+  .edit-box h2 { margin:0 0 12px; font-size:1.1rem; }
+  .edit-box label { display:block; margin:0 0 10px; font-size:.78rem; font-weight:600; }
+  .edit-box input:not([type="checkbox"]), .edit-box select { display:block; box-sizing:border-box; width:100%; margin-top:4px; min-height:42px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; font-size:16px; }
+  .edit-box .check { display:flex; align-items:center; gap:8px; }
+  .edit-box .btns { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:14px; }
+  .edit-box .msg { margin:8px 0 0; font-size:.8rem; color:#d0342c; }
 </style>
 </head>
 <body>
@@ -367,6 +386,11 @@
   <div class="main">
     <header class="page-head">
       <h1 id="pageTitle"></h1>
+      <div class="role-bar" id="roleBar" hidden>
+        <span class="role-chip" id="roleChip"></span>
+        <button type="button" id="editToggle" hidden>✏️ Sửa trang</button>
+        <button type="button" id="addApp" hidden>➕ Thêm app</button>
+      </div>
       <p id="pageNote" hidden></p>
     </header>
     <main id="grid"></main>
@@ -872,7 +896,7 @@ let curGroup = firstGroup();
 let curPage = 1;
 let query = "";
 
-function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+function esc(t) { const d = document.createElement("div"); d.textContent = t; return d.innerHTML.replace(/"/g, "&quot;"); }
 
 /* Bỏ dấu tiếng Việt + chữ thường, để gõ "to mau" vẫn tìm ra "tô màu" */
 function fold(s) {
@@ -919,9 +943,10 @@ function thumbSrc(a) {
 function cardHTML(a, terms) {
   const src = thumbSrc(a);
   return `
-    <a class="card${a.locked ? " locked-app" : ""}" ${a.locked ? 'href="login.html?vip"' : `href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"`} style="--accent: var(--${esc(a.color || "blue")})">
-      ${src ? `<div class="thumb"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ""}
-      ${a.locked ? `<span class="vip-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 11H5z"/><path d="M5 20h14v1.6H5z"/></svg>VIP</span>` : ""}
+    <a data-key="${esc(a.key || a.url)}" class="card${a.locked ? " locked-app" : ""}${a.vip ? " vip-app" : ""}${a.hidden ? " hidden-app" : ""}" ${a.locked ? 'href="login.html?vip"' : `href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"`} style="--accent: var(--${esc(a.color || "blue")})">
+      ${src ? `<div class="thumb"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : `<div class="thumb ph" aria-hidden="true">${esc([...a.title.trim()][0] || "?")}</div>`}
+      ${a.hidden ? `<span class="off-tag">ĐÃ ẨN</span>` : ""}
+      ${a.locked || a.vip ? `<span class="vip-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 11H5z"/><path d="M5 20h14v1.6H5z"/></svg>VIP</span>` : ""}
       <div class="row">
         <div class="text">
           <h3>${highlight(a.title.trim(), terms)}<span class="sr-only">${a.locked ? " (cần VIP)" : " (mở ở tab mới)"}</span></h3>
@@ -1184,6 +1209,7 @@ paintTheme();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="auth.js"></script>
+<script src="edit.js"></script>
 <script src="gate.js"></script>
 </body>
 </html>

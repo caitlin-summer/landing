@@ -127,3 +127,32 @@ where url in ('https://teach-labo.github.io/match/','https://teach-labo.github.i
   'https://teach-labo.github.io/Go-day/','https://teach-labo.github.io/Sort/','https://teach-labo.github.io/hai-qua/',
   'https://teach-labo.github.io/check-vocab/','https://teach-labo.github.io/merge/','https://teach-labo.github.io/writing-worksheet/');
 
+
+-- Chủ sửa trang (tên, link, ảnh, ẩn/thêm app) và nhãn VIP. Đã chạy trên Supabase: migration owner_page_edits
+create table public.app_edits (
+  key text primary key check (key ~* '^https?://'),
+  data jsonb not null default '{}' check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 300000),
+  hidden boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_edits enable row level security;
+revoke all on public.app_edits from anon, authenticated;
+grant select on public.app_edits to anon, authenticated;
+grant insert, update, delete on public.app_edits to authenticated;
+create policy "ai cung xem" on public.app_edits for select to anon, authenticated using (true);
+create policy "chu them" on public.app_edits for insert to authenticated
+  with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'));
+create policy "chu sua" on public.app_edits for update to authenticated
+  using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'))
+  with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'));
+create policy "chu xoa" on public.app_edits for delete to authenticated
+  using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'));
+create policy "chu quan ly game" on public.games for all to authenticated
+  using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'))
+  with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'));
+create function public.vip_games() returns setof text
+language sql stable security definer set search_path = '' as $$
+  select url from public.games where min_role = 'vip'
+$$;
+revoke execute on function public.vip_games() from public;
+grant execute on function public.vip_games() to anon, authenticated;
