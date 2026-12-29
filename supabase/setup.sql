@@ -75,7 +75,7 @@ insert into public.games (url, min_role) values
   ('https://teach-labo.github.io/thao-nha/', 'vip'),
   ('https://teach-labo.github.io/Go-day/', 'vip'),
   ('https://teach-labo.github.io/Sort/', 'vip'),
-  ('https://teach-labo.github.io/Clone-candy/', 'vip'),
+  ('https://teach-labo.github.io/dap-keo/', 'vip'),
   ('https://teach-labo.github.io/Dua-xe/', 'vip'),
   ('https://teach-labo.github.io/Xep-qua/', 'vip'),
   ('https://teach-labo.github.io/merge/', 'free'),
