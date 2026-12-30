@@ -17,11 +17,12 @@
       if (r.data === false) localStorage.removeItem("caitlin_vip");   // mã đã bị đổi
     }
     signedIn = !!user || codeOk;
-    const [me, games, vips, edits] = await Promise.all([
+    const [me, games, vips, edits, cfg] = await Promise.all([
       user ? sb.from("profiles").select("role").eq("id", user.id).single() : { data: { role: "guest" } },
       sb.rpc("my_games", { vip_code: code }),
       sb.rpc("vip_games"),
-      sb.from("app_edits").select("key,data,hidden")
+      sb.from("app_edits").select("key,data,hidden"),
+      sb.from("app_settings").select("free_until")
     ]);
     const failed = me.error || games.error;
     const allowed = new Set(failed ? [] : games.data);
@@ -29,9 +30,17 @@
     // hiện đủ app (đã áp phần chủ sửa), khoá app chưa có quyền, gắn nhãn app VIP
     TLEdit.load({ edits: edits.data || [], allowed, vips: new Set(vips.data || []), role });
     showProfile(user, role, failed);
+    showFree(cfg.data && cfg.data[0] && cfg.data[0].free_until);
     render();
     if (failed) document.getElementById("empty").textContent = "Không tải được quyền thành viên. Hãy tải lại trang.";
     document.documentElement.classList.remove("locked");
+  }
+
+  /* Đợt mở miễn phí: ngày hết hạn nằm trong bảng app_settings, Supabase tự khoá lại khi hết hạn */
+  function showFree(until) {
+    const end = until ? new Date(until) : null, on = !!end && end > new Date();
+    $("freeNote").hidden = !on;
+    if (on) $("freeNote").textContent = "🎉 Đang mở miễn phí tất cả đến hết " + new Date(end - 1000).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
   }
 
   /* Góc tài khoản: tên, gmail, hạng thành viên */

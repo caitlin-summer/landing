@@ -156,3 +156,29 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.vip_games() from public;
 grant execute on function public.vip_games() to anon, authenticated;
+
+-- Đợt mở miễn phí tất cả. Đã chạy trên Supabase: migration free_period.
+-- Đổi ngày: update public.app_settings set free_until = '2027-03-01 00:00:00+07';  (để null là khoá VIP lại ngay)
+create table public.app_settings (
+  id boolean primary key default true check (id),
+  free_until timestamptz
+);
+alter table public.app_settings enable row level security;
+revoke all on public.app_settings from anon, authenticated;
+grant select on public.app_settings to anon, authenticated;
+grant update on public.app_settings to authenticated;
+create policy "ai cung xem" on public.app_settings for select to anon, authenticated using (true);
+create policy "chu sua" on public.app_settings for update to authenticated
+  using (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'))
+  with check (exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'owner'));
+insert into public.app_settings (free_until) values ('2027-02-01 00:00:00+07');
+create or replace function public.can_play(game_url text, vip_code text default null)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.games g
+    where g.url = game_url and (g.min_role = 'free'
+      or exists (select 1 from public.app_settings s where s.free_until > now())
+      or public.is_vip_code(vip_code) or exists (
+      select 1 from public.profiles p where p.id = auth.uid() and p.role in ('vip','owner')))
+  )
+$$;
