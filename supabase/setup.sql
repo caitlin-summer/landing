@@ -90,6 +90,7 @@ insert into public.games (url, min_role) values
   ('https://teach-labo.github.io/duoi-cuu/', 'vip'),
   ('https://teach-labo.github.io/hai-qua/', 'vip'),
   ('https://teach-labo.github.io/vi-tien/', 'vip'),
+  ('https://teach-labo.github.io/Phi-doi-bay/', 'vip'),
   ('https://teach-labo.github.io/tap-noi/', 'free');
 
 -- Mã VIP dùng chung (không ghi mã thật vào file này vì repo công khai)
