@@ -458,6 +458,12 @@
   .donate img { width:min(240px,70vw); height:auto; border-radius:16px; background:#fff; }
   .donate .who { margin:0; font-weight:700; line-height:1.6; }
   .donate .btn { align-self:stretch; }
+  .donate .links { display:flex; gap:8px; align-self:stretch; }
+  .donate .links a { flex:1; font-weight:700; }
+  .donate .links .zalo { color:#0068ff; }
+  .donate .links .fb { color:#1877f2; }
+  .donate [hidden] { display:none !important; }
+  .donate .qr { display:flex; flex-direction:column; align-items:center; gap:10px; align-self:stretch; }
   .free-note { display:block; width:fit-content; max-width:100%; box-sizing:border-box; text-align:center; margin:0 auto 10px; padding:4px 12px; border-radius:999px; background:color-mix(in srgb, var(--yellow) 35%, var(--panel)); font-size:.76rem; font-weight:600; }
   .free-note[hidden] { display:none; }
   :root[data-view="portrait"] #donate .tl { display:none; }
@@ -480,7 +486,7 @@
     <div class="tools">
     <div class="account" id="account"><button type="button" class="me" id="me" aria-haspopup="dialog"><span class="avatar" id="meAva">?</span><span class="me-name" id="meName">…</span><span id="meBadge" hidden></span></button></div>
     <button class="theme" id="theme" type="button" aria-label="Đổi màu nền trang" aria-haspopup="true" aria-expanded="false"><svg id="th-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="tl" id="th-lbl"></span></button>
-    <button class="theme" id="donate" type="button" aria-haspopup="dialog" aria-label="Ủng hộ TeachLab" title="Ủng hộ TeachLab">☕<span class="tl">Ủng hộ</span></button>
+    <button class="theme" id="donate" type="button" aria-haspopup="dialog" aria-label="Liên hệ" title="Liên hệ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg><span class="tl">Liên hệ</span></button>
     </div>
   </aside>
 
@@ -507,11 +513,18 @@
 </dialog>
 <dialog class="sheet donate" id="donateBox" aria-labelledby="donateTitle">
   <button type="button" class="x" data-close aria-label="Đóng">✕</button>
-  <h2 id="donateTitle">☕ Mời TeachLab ly cà phê</h2>
-  <p class="sub">Thấy có ích thì ủng hộ một chút nhé. Không bắt buộc đâu!</p>
-  <img src="donate-qr.png" alt="Mã VietQR chuyển khoản cho Phạm Thuỳ Linh" width="428" height="492" loading="lazy">
-  <p class="who">PHAM THUY LINH<br>BIDV · <span id="stk">2151480275</span></p>
-  <button type="button" class="btn ghost" id="copyStk">Sao chép số tài khoản</button>
+  <h2 id="donateTitle">Liên hệ</h2>
+  <p class="sub">Góp ý, báo lỗi hay hỏi về VIP, cứ nhắn mình nhé.</p>
+  <div class="links">
+    <a class="btn ghost zalo" id="ctZalo" target="_blank" rel="noopener" hidden>Zalo</a>
+    <a class="btn ghost fb" id="ctFb" target="_blank" rel="noopener" hidden>Facebook</a>
+  </div>
+  <button type="button" class="btn gold" id="showQr" aria-expanded="false" aria-controls="qrBox">☕ Ủng hộ TeachLab</button>
+  <div class="qr" id="qrBox" hidden>
+    <img src="donate-qr.png" alt="Mã VietQR chuyển khoản cho Phạm Thuỳ Linh" width="428" height="492" loading="lazy">
+    <p class="who">PHAM THUY LINH<br>BIDV · <span id="stk">2151480275</span></p>
+    <button type="button" class="btn ghost" id="copyStk">Sao chép số tài khoản</button>
+  </div>
 </dialog>
 <div class="editbar" id="editbar" hidden>
   <span class="hint" id="editHint">Chạm vào app để sửa</span>
@@ -1390,7 +1403,11 @@ paintTheme();
 <script>
 (function () {
   const box = document.getElementById("donateBox"), copy = document.getElementById("copyStk");
-  document.getElementById("donate").addEventListener("click", () => box.showModal());
+  const qr = document.getElementById("qrBox"), showQr = document.getElementById("showQr"), c = window.TL_CONTACT || {};
+  const setQr = on => { qr.hidden = !on; showQr.setAttribute("aria-expanded", String(on)); };
+  [["ctZalo", c.zalo], ["ctFb", c.facebook]].forEach(([id, url]) => { if (url) { const a = document.getElementById(id); a.href = url; a.hidden = false; } });
+  showQr.addEventListener("click", () => { setQr(qr.hidden); if (!qr.hidden) qr.scrollIntoView({ block: "nearest" }); });
+  document.getElementById("donate").addEventListener("click", () => { setQr(false); box.showModal(); });
   box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-close]")) box.close(); });
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(document.getElementById("stk").textContent); copy.textContent = "Đã sao chép ✓"; }
