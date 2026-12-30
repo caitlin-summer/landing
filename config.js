@@ -7,7 +7,7 @@ window.CAITLIN_SUPABASE = {
 
 /* Thông tin liên hệ nạp VIP (hiện ở trang đăng nhập). Để trống ô nào thì nút đó tự ẩn. */
 window.TL_CONTACT = {
-  zalo: "",       // vd: "https://zalo.me/0912345678"
-  facebook: "",   // vd: "https://facebook.com/ten.cua.ban"
+  zalo: "https://zaloapp.com/qr/p/mha2i9gh7ai2",
+  facebook: "https://www.facebook.com/share/1EdCt3DXak/?mibextid=wwXIfr",
   note: "Nhắn tin để nạp VIP và nhận mã."
 };
