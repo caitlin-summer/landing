@@ -452,18 +452,15 @@
   .star-btn.on svg { fill:#ffc83d; stroke:#d9a300; }
   .star-btn:hover { transform:scale(1.08); }
 
-  /* ---------- Góc affiliate: thanh nhỏ cố định ở đáy, không cần cuộn ---------- */
-  .aff { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:20; display:flex; align-items:center; gap:10px; box-sizing:border-box; max-width:calc(100vw - 24px); padding:7px 8px 7px 14px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb, var(--yellow) 30%, var(--panel)); box-shadow:var(--shadow-up); color:var(--ink); text-decoration:none; font-size:.8rem; line-height:1.3; }
-  .aff .tx { display:flex; flex-direction:column; min-width:0; }
+  /* ---------- Góc affiliate: mua bút ủng hộ TeachLab (nằm dưới lưới app, app tự thu nhỏ để vừa màn hình) ---------- */
+  .aff { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; flex:none; box-sizing:border-box; width:fit-content; max-width:100%; margin:var(--s3,14px) auto 8px; padding:8px 8px 8px 16px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb, var(--yellow) 22%, var(--panel)); font-size:.8rem; line-height:1.4; text-align:center; }
   .aff b { font-weight:700; }
-  .aff small { color:var(--muted); font-size:.68rem; }
-  .aff .go { flex:none; display:inline-flex; align-items:center; min-height:32px; padding:0 14px; border-radius:999px; background:var(--ink); color:var(--panel); font-weight:600; font-size:.78rem; white-space:nowrap; }
-  .aff:hover { transform:translateX(-50%) translateY(-1px); }
-  body.editing .aff { display:none; }
-  .main { padding-bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
-  :root[data-view="landscape"]:not([data-compact]) .main.fit { padding-bottom:72px; }
-  :root[data-view="portrait"] .aff, :root[data-compact] .aff { left:12px; right:56px; transform:none; max-width:none; justify-content:space-between; }
-  :root[data-view="portrait"] .aff:hover, :root[data-compact] .aff:hover { transform:none; }
+  .aff small { color:var(--muted); font-size:.72rem; }
+  .aff .btn { min-height:36px; padding:0 14px; font-size:.8rem; background:var(--ink); color:var(--panel); }
+  :root[data-view="portrait"] .aff, :root[data-compact] .aff { flex-wrap:nowrap; text-align:left; gap:10px; margin:8px 0 0; padding:7px 7px 7px 12px; border-radius:16px; font-size:.72rem; line-height:1.3; width:auto; }
+  :root[data-view="portrait"] .aff small, :root[data-compact] .aff small { display:block; font-size:.64rem; }
+  :root[data-view="portrait"] .aff .btn, :root[data-compact] .aff .btn { flex:none; min-height:34px; padding:0 12px; font-size:.76rem; }
+  :root[data-compact] .aff small { display:none; }
 
   /* ---------- Góc ủng hộ + thông báo miễn phí ---------- */
   .donate[open] { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
@@ -528,6 +525,10 @@
     <p class="free-note" id="freeNote" hidden></p>
     <main id="grid"></main>
     <nav class="pager" id="pager" aria-label="Chuyển trang"></nav>
+    <div class="aff" id="aff" role="note" aria-label="Ủng hộ TeachLab">
+      <span>🖊️ <b>Thầy cô thích TeachLab?</b> Ủng hộ mình bằng cách mua bút qua link này nhé! <small>(Mình nhận một chút hoa hồng, giá bạn mua không đổi.)</small></span>
+      <a class="btn" href="https://s.shopee.vn/1BP76HBG2I" target="_blank" rel="sponsored nofollow noopener">Mua bút trên Shopee</a>
+    </div>
     <p class="empty" id="empty" role="status">Chưa có app nào ở mục này 🌱</p>
   </div>
 </div>
@@ -556,10 +557,6 @@
     <button type="button" class="btn ghost" id="copyStk">Sao chép số tài khoản</button>
   </div>
 </dialog>
-<a class="aff" id="aff" href="https://s.shopee.vn/1BP76HBG2I" target="_blank" rel="sponsored nofollow noopener" aria-label="Mua bút trên Shopee để ủng hộ TeachLab (link affiliate)">
-  <span class="tx"><span>🖊️ <b>Thầy cô ủng hộ TeachLab nhé!</b></span><small>Mua bút qua link này · mình nhận chút hoa hồng, giá không đổi</small></span>
-  <span class="go">Mua bút ›</span>
-</a>
 <div class="editbar" id="editbar" hidden>
   <span class="hint" id="editHint">Chạm vào app để sửa</span>
   <button type="button" class="btn ghost" id="addApp" hidden>＋ Thêm app</button>
@@ -1072,7 +1069,9 @@ function computeFit() {
   const mw = main.clientWidth - parseFloat(cs0.paddingLeft) - parseFloat(cs0.paddingRight);
   const top = g.getBoundingClientRect().top + window.scrollY;
   const portrait = R.dataset.view === "portrait";
-  const avail = window.innerHeight - top - (portrait ? 68 : 52);       // chừa chỗ nút chuyển trang
+  const affEl = document.getElementById("aff");
+  const affH = affEl && affEl.offsetParent ? affEl.offsetHeight + 12 : 0;            // chừa chỗ góc affiliate để khỏi phải cuộn
+  const avail = window.innerHeight - top - (portrait ? 68 : 52) - affH;       // chừa chỗ nút chuyển trang
   const minCs = portrait ? 80 : 64, maxCs = portrait ? 150 : 130, label = portrait ? 48 : 42;
   let best = null;
   if (portrait) {
