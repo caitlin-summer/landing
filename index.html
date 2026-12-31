@@ -306,7 +306,7 @@
   :root[data-view="landscape"]:not([data-compact]) #grid { flex:1 0 auto; }
   :root[data-view="landscape"]:not([data-compact]) .section, :root[data-view="landscape"]:not([data-compact]) .sub-section { margin:0 0 8px; }
   :root[data-view="landscape"]:not([data-compact]) .pager { margin:8px 0 0; }
-  :root[data-view="landscape"]:not([data-compact]) .main .grid { --cs:clamp(100px, min(calc((min(100vw - 230px, 1500px) - 140px) / 5), calc((100vh - 325px) / 2)), 300px); padding-bottom:0; }
+  :root[data-view="landscape"]:not([data-compact]) .main .grid { --cs:min(var(--cs-fit,999px), clamp(100px, min(calc((min(100vw - 230px, 1500px) - 140px) / 5), calc((100vh - 325px) / 2)), 300px)); padding-bottom:0; }
   /* Chữ mục ở sidebar căn giữa, kể cả khi xuống dòng */
   .nav-item .lbl { text-align:center; text-wrap:balance; }
   @media (prefers-reduced-motion:reduce) {
@@ -494,6 +494,26 @@
   :root[data-theme="dark"] .nav-item[aria-current="true"] { background:var(--hover); }
   .pg { border-radius:12px; }
   .avatar { background:linear-gradient(135deg,#8a5a3c,#4f3222); }
+
+  /* Màn hình PC thấp: thu gọn thanh bên để không phải cuộn */
+  @media (max-height:780px) {
+    :root[data-view="landscape"]:not([data-compact]) .sidebar { gap:12px; padding-top:14px; padding-bottom:12px; }
+    :root[data-view="landscape"]:not([data-compact]) .logo .mark { width:40px; height:40px; margin-bottom:2px; }
+    :root[data-view="landscape"]:not([data-compact]) .brand { font-size:1.35rem; }
+    :root[data-view="landscape"]:not([data-compact]) .search input { min-height:38px; }
+    :root[data-view="landscape"]:not([data-compact]) .aud button { min-height:32px; }
+    :root[data-view="landscape"]:not([data-compact]) .nav-item { min-height:40px; padding-top:3px; padding-bottom:3px; }
+    :root[data-view="landscape"]:not([data-compact]) .nav-item .ni { width:26px; height:26px; }
+    :root[data-view="landscape"]:not([data-compact]) .theme { min-height:38px; padding-top:4px; padding-bottom:4px; }
+    :root[data-view="landscape"]:not([data-compact]) .tools { gap:6px; }
+  }
+  @media (max-height:640px) {
+    :root[data-view="landscape"]:not([data-compact]) .sidebar { gap:8px; padding-top:10px; padding-bottom:8px; }
+    :root[data-view="landscape"]:not([data-compact]) .logo .mark, :root[data-view="landscape"]:not([data-compact]) .tagline { display:none; }
+    :root[data-view="landscape"]:not([data-compact]) .nav-item { min-height:34px; }
+    :root[data-view="landscape"]:not([data-compact]) .nav-item .ni { width:24px; height:24px; }
+    :root[data-view="landscape"]:not([data-compact]) .theme { min-height:34px; font-size:.8rem; }
+  }
 </style>
 </head>
 <body>
@@ -1188,6 +1208,28 @@ function fitScreen() {
   main.classList.remove("fit");
 }
 function refit() { if (computeFit() || pageSize() !== lastPS) render(); else fitScreen(); }
+
+/* PC: nếu trang vẫn dài hơn màn hình (thanh "miễn phí", màn hình thấp, zoom...) thì thu nhỏ app đúng bằng phần dư để không phải cuộn */
+function fitCards() {
+  const R = document.documentElement;
+  R.style.removeProperty("--cs-fit");
+  if (R.dataset.view !== "landscape" || R.hasAttribute("data-compact")) return;
+  const over = document.scrollingElement.scrollHeight - window.innerHeight;
+  if (over <= 0) return;
+  const grids = [...document.querySelectorAll("#grid .grid")];
+  const rows = grids.reduce((a, g) => a + Math.ceil(g.children.length / (parseInt(getComputedStyle(g).getPropertyValue("--cols"), 10) || 5)), 0);
+  const card = document.querySelector("#grid .card");
+  if (!rows || !card) return;
+  const cs = card.getBoundingClientRect().width;
+  R.style.setProperty("--cs-fit", Math.max(70, Math.floor(cs - over / rows) - 2) + "px");
+}
+let fitRaf = 0;
+const queueFit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitCards); };
+window.addEventListener("resize", queueFit);
+window.addEventListener("load", queueFit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+new MutationObserver(queueFit).observe(document.querySelector(".main"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+queueFit();
 window.addEventListener("resize", refit);
 window.addEventListener("orientationchange", () => setTimeout(refit, 150));
 if (window.ResizeObserver) new ResizeObserver(() => refit()).observe(document.querySelector(".sidebar"));
