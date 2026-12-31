@@ -306,7 +306,7 @@
   :root[data-view="landscape"]:not([data-compact]) #grid { flex:1 0 auto; }
   :root[data-view="landscape"]:not([data-compact]) .section, :root[data-view="landscape"]:not([data-compact]) .sub-section { margin:0 0 8px; }
   :root[data-view="landscape"]:not([data-compact]) .pager { margin:8px 0 0; }
-  :root[data-view="landscape"]:not([data-compact]) .main .grid { --cs:clamp(130px, min(calc((min(100vw - 230px, 1500px) - 140px) / 5), calc((100vh - 205px) / 2)), 300px); padding-bottom:0; }
+  :root[data-view="landscape"]:not([data-compact]) .main .grid { --cs:clamp(100px, min(calc((min(100vw - 230px, 1500px) - 140px) / 5), calc((100vh - 325px) / 2)), 300px); padding-bottom:0; }
   /* Chữ mục ở sidebar căn giữa, kể cả khi xuống dòng */
   .nav-item .lbl { text-align:center; text-wrap:balance; }
   @media (prefers-reduced-motion:reduce) {
@@ -453,13 +453,13 @@
   .star-btn:hover { transform:scale(1.08); }
 
   /* ---------- Góc affiliate: mua bút ủng hộ TeachLab (nằm dưới lưới app, app tự thu nhỏ để vừa màn hình) ---------- */
-  .aff { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; flex:none; box-sizing:border-box; width:fit-content; max-width:100%; margin:var(--s3,14px) auto 8px; padding:8px 8px 8px 16px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb, var(--yellow) 22%, var(--panel)); font-size:.8rem; line-height:1.4; text-align:center; }
+  .aff { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:12px; flex:none; box-sizing:border-box; width:fit-content; max-width:100%; margin:10px auto 6px; padding:7px 7px 7px 14px; border:1px solid var(--line); border-radius:16px; background:color-mix(in srgb, var(--yellow) 22%, var(--panel)); font-size:.78rem; line-height:1.3; text-align:left; }
   .aff b { font-weight:700; }
-  .aff small { color:var(--muted); font-size:.72rem; }
-  .aff .btn { min-height:36px; padding:0 14px; font-size:.8rem; background:var(--ink); color:var(--panel); }
-  :root[data-view="portrait"] .aff, :root[data-compact] .aff { flex-wrap:nowrap; text-align:left; gap:10px; margin:8px 0 0; padding:7px 7px 7px 12px; border-radius:16px; font-size:.72rem; line-height:1.3; width:auto; }
-  :root[data-view="portrait"] .aff small, :root[data-compact] .aff small { display:block; font-size:.64rem; }
-  :root[data-view="portrait"] .aff .btn, :root[data-compact] .aff .btn { flex:none; min-height:34px; padding:0 12px; font-size:.76rem; }
+  .aff small { display:block; color:var(--muted); font-size:.68rem; }
+  .aff .btn { flex:none; min-height:34px; padding:0 14px; font-size:.78rem; background:var(--ink); color:var(--panel); }
+  :root[data-view="portrait"] .aff, :root[data-compact] .aff { margin:8px 0 0; gap:10px; padding:7px 7px 7px 12px; font-size:.72rem; width:auto; }
+  :root[data-view="portrait"] .aff small, :root[data-compact] .aff small { font-size:.64rem; }
+  :root[data-view="portrait"] .aff .btn, :root[data-compact] .aff .btn { padding:0 12px; font-size:.76rem; }
   :root[data-compact] .aff small { display:none; }
 
   /* ---------- Góc ủng hộ + thông báo miễn phí ---------- */
