@@ -5,9 +5,8 @@ window.CAITLIN_SUPABASE = {
   anonKey: "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM"
 };
 
-/* Thông tin liên hệ nạp VIP (hiện ở trang đăng nhập). Để trống ô nào thì nút đó tự ẩn. */
+/* Thông tin liên hệ (hiện ở nút Liên hệ). Để trống ô nào thì nút đó tự ẩn. */
 window.TL_CONTACT = {
   zalo: "https://zaloapp.com/qr/p/mha2i9gh7ai2",
-  facebook: "https://www.facebook.com/share/1EdCt3DXak/?mibextid=wwXIfr",
-  note: "Nhắn tin để nạp VIP và nhận mã."
+  facebook: "https://www.facebook.com/share/1EdCt3DXak/?mibextid=wwXIfr"
 };

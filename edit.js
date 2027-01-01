@@ -1,11 +1,11 @@
-/* Phần chủ sửa trang (lưu ở bảng app_edits) + nhãn VIP.
+/* Phần chủ sửa trang (lưu ở bảng app_edits).
    Danh sách APPS trong index.html là bản gốc; chỉ những gì chủ đổi mới được lưu trên Supabase.
    Nút sửa chỉ hiện với chủ, còn quyền ghi do Supabase (RLS) kiểm tra. */
 (function () {
   const BASE = APPS.map(a => Object.assign({}, a, { key: a.url }));
   const TYPES = GROUPS.flatMap(g => g.types);
   const $ = id => document.getElementById(id);
-  let state = { edits: [], allowed: new Set(), vips: new Set(), role: "" };
+  let state = { edits: [], role: "" };
   const isUrl = u => /^https?:\/\/[^\s"'<>]+$/i.test(u || "");
 
   const TL = window.TLEdit = { editing: false, reload: null, load(s) { state = s; paint(); } };
@@ -28,7 +28,6 @@
     const owner = state.role === "owner";
     if (!owner) TL.editing = false;
     const list = merged().filter(a => TL.editing || !a.hidden);
-    list.forEach(a => { a.locked = !state.allowed.has(a.url); a.vip = state.vips.has(a.url); });
     APPS.splice(0, APPS.length, ...list);
     $("editbar").hidden = !owner;
     $("editToggle").textContent = TL.editing ? "Xong" : "✏️ Sửa trang";
@@ -49,7 +48,6 @@
     <label class="field"><span>Link</span><input name="url" type="url" placeholder="https://..." maxlength="500"></label>
     <fieldset><legend>Mục</legend><div class="chips">${TYPES.map(t => `<label><input type="radio" name="type" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}</div></fieldset>
     <label class="field"><span>Mô tả ngắn (để tìm kiếm)</span><input name="desc" maxlength="200" autocomplete="off"></label>
-    <label class="switch">👑 Chỉ VIP mới vào được<input name="vip" type="checkbox" role="switch"></label>
     <p class="msg" role="alert"></p>
     <button type="submit" class="btn main-btn save">Lưu thay đổi</button>
     <div class="more">
@@ -79,7 +77,6 @@
     f.url.value = a ? a.url : "";
     f.type.value = a ? a.type : (GROUPS.find(g => g.name === curGroup) || GROUPS[0]).types[0];
     f.desc.value = a ? a.desc || "" : "";
-    f.vip.checked = !!(a && a.vip);
     preview(a && a.img);
     btn("hide").hidden = !a;
     btn("hide").textContent = a && a.hidden ? "Hiện lại" : "Ẩn khỏi trang";
@@ -135,7 +132,6 @@
         data = {};
         for (const k in all) if (all[k] !== String(cur.base[k] || "").trim() ) data[k] = all[k];
       } else data.added = true;
-      check(await sb.from("games").upsert({ url, min_role: f.vip.checked ? "vip" : "free" }));
       check(await sb.from("app_edits").upsert({ key, data, hidden: !!(cur && cur.hidden), updated_at: new Date().toISOString() }));
     });
   });
@@ -154,7 +150,6 @@
     });
     if (act === "delete" && confirm(`Xoá hẳn "${cur.title}"?`)) run(async () => {
       check(await sb.from("app_edits").delete().eq("key", cur.key));
-      check(await sb.from("games").delete().eq("url", cur.url));
     });
   });
 

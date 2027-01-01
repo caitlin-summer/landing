@@ -316,20 +316,14 @@
   }
   html.locked .layout { visibility:hidden; }
   .card { position:relative; }
-  .vip-tag { position:absolute; top:8px; right:8px; z-index:1; display:flex; align-items:center; gap:4px; padding:4px 10px 4px 8px; border-radius:999px;
     font-size:.64rem; font-weight:800; letter-spacing:.14em; line-height:1.3; color:#ffdc66;
     background:linear-gradient(135deg,#5a3824,#43281a); border:1px solid #f0c34e;
     box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,236,170,.25); overflow:hidden; }
-  .vip-tag svg { width:13px; height:13px; fill:#ffdc66; }
-  .vip-tag::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg,transparent 35%,rgba(255,244,200,.55) 50%,transparent 65%); transform:translateX(-120%); animation:vip-shine 3.6s ease-in-out infinite; }
-  @keyframes vip-shine { 0%,60% { transform:translateX(-120%); } 90%,100% { transform:translateX(120%); } }
-  .locked-app .thumb { box-shadow:0 0 0 2px #f0c34e, 0 6px 16px rgba(160,100,45,.25); }
-  @media (prefers-reduced-motion:reduce) { .vip-tag::after { display:none; } }
   .account { display:flex; }
   .me { display:flex; align-items:center; gap:8px; min-height:44px; max-width:100%; padding:4px 12px 4px 4px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--ink); font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; box-shadow:var(--shadow); }
   .me-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:150px; }
   .avatar { flex:none; display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#3b4a7a,#232a45); color:#fff; font-size:.95rem; font-weight:700; }
-  .badge-vip, .badge-owner { flex:none; padding:2px 8px; border-radius:999px; font-size:.6rem; font-weight:800; letter-spacing:.12em; color:#ffdc66; background:linear-gradient(135deg,#5a3824,#43281a); border:1px solid #f0c34e; }
+  .badge-owner { flex:none; padding:2px 8px; border-radius:999px; font-size:.6rem; font-weight:800; letter-spacing:.12em; color:#ffdc66; background:linear-gradient(135deg,#5a3824,#43281a); border:1px solid #f0c34e; }
   :root[data-view="landscape"] .account { position:fixed; top:14px; right:16px; z-index:20; }
   :root[data-view="portrait"] .account { flex:1; min-width:0; }
   .aud { display:flex; gap:4px; padding:4px; border-radius:12px; background:var(--hover); }
@@ -344,8 +338,7 @@
   :root[data-view="portrait"] .logo .mark { grid-row:span 2; width:40px; height:40px; margin:0; }
   :root[data-view="portrait"] .logo .tagline { text-align:left; font-size:.52rem; margin-top:2px; }
   :root[data-compact] .logo .mark { width:40px; height:40px; margin-bottom:2px; }
-  /* ---------- Nhãn VIP, hộp tài khoản và chế độ sửa trang ---------- */
-  .vip-app .thumb { box-shadow:0 0 0 2px #f0c34e, 0 6px 16px rgba(160,100,45,.25); }
+  /* ---------- Hộp tài khoản và chế độ sửa trang ---------- */
   .thumb.ph { display:flex; align-items:center; justify-content:center; background:var(--hover); font-size:2.6rem; font-weight:700; color:var(--muted); }
   .hidden-app .thumb { opacity:.35; }
   .off-tag { position:absolute; bottom:34px; left:8px; z-index:1; padding:3px 8px; border-radius:999px; font-size:.64rem; font-weight:800; background:var(--ink); color:var(--panel); }
@@ -474,8 +467,6 @@
   .donate .links .fb { color:#1877f2; }
   .donate [hidden] { display:none !important; }
   .donate .qr { display:flex; flex-direction:column; align-items:center; gap:10px; align-self:stretch; }
-  .free-note { display:block; width:fit-content; max-width:100%; box-sizing:border-box; text-align:center; margin:0 auto 10px; padding:4px 12px; border-radius:999px; background:color-mix(in srgb, var(--yellow) 35%, var(--panel)); font-size:.76rem; font-weight:600; }
-  .free-note[hidden] { display:none; }
   :root[data-view="portrait"] #donate .tl { display:none; }
 
   /* ---------- Đồng bộ phong cách với bộ ảnh bìa: nền kem, chữ nâu, khung trắng bo tròn ---------- */
@@ -542,7 +533,6 @@
       <h1 id="pageTitle"></h1>
       <p id="pageNote" hidden></p>
     </header>
-    <p class="free-note" id="freeNote" hidden></p>
     <main id="grid"></main>
     <nav class="pager" id="pager" aria-label="Chuyển trang"></nav>
     <div class="aff" id="aff" role="note" aria-label="Ủng hộ TeachLab">
@@ -559,13 +549,12 @@
   <h2 id="pName"></h2>
   <p class="mail" id="pEmail"></p>
   <p class="plan" id="who"></p>
-  <a class="btn gold" id="getVip" href="login.html?vip" hidden>Nhập mã VIP</a>
   <button type="button" class="btn ghost" id="logout">Đăng xuất</button>
 </dialog>
 <dialog class="sheet donate" id="donateBox" aria-labelledby="donateTitle">
   <button type="button" class="x" data-close aria-label="Đóng">✕</button>
   <h2 id="donateTitle">Liên hệ</h2>
-  <p class="sub">Góp ý, báo lỗi hay hỏi về VIP, cứ nhắn mình nhé.</p>
+  <p class="sub">Góp ý hay báo lỗi, cứ nhắn mình nhé.</p>
   <div class="links">
     <a class="btn ghost zalo" id="ctZalo" target="_blank" rel="noopener" hidden>Zalo</a>
     <a class="btn ghost fb" id="ctFb" target="_blank" rel="noopener" hidden>Facebook</a>
@@ -1193,14 +1182,13 @@ function cardHTML(a, terms) {
   const src = thumbSrc(a);
   const fav = isFav(a);
   return `
-    <a data-key="${esc(a.key || a.url)}" class="card${a.locked ? " locked-app" : ""}${a.vip ? " vip-app" : ""}${a.hidden ? " hidden-app" : ""}" ${a.locked ? 'href="login.html?vip"' : `href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"`} style="--accent: var(--${esc(a.color || "blue")})">
+    <a data-key="${esc(a.key || a.url)}" class="card${a.hidden ? " hidden-app" : ""}" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="--accent: var(--${esc(a.color || "blue")})">
       <button type="button" class="star-btn${fav ? " on" : ""}" data-fav="${esc(favKey(a))}" aria-pressed="${fav}" aria-label="${fav ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.700 6.200.700-4.600 4.300 1.300 6.200L12 16.800 6.500 19.900l1.300-6.200L3.200 9.400l6.200-.700z"/></svg></button>
       ${src ? `<div class="thumb"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : `<div class="thumb ph" aria-hidden="true">${esc([...a.title.trim()][0] || "?")}</div>`}
       ${a.hidden ? `<span class="off-tag">ĐÃ ẨN</span>` : ""}
-      ${a.locked || a.vip ? `<span class="vip-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 11H5z"/><path d="M5 20h14v1.6H5z"/></svg>VIP</span>` : ""}
       <div class="row">
         <div class="text">
-          <h3>${highlight(a.title.trim(), terms)}<span class="sr-only">${a.locked ? " (cần VIP)" : " (mở ở tab mới)"}</span></h3>
+          <h3>${highlight(a.title.trim(), terms)}<span class="sr-only"> (mở ở tab mới)</span></h3>
           ${terms.length ? `<span class="tag">${esc(a.type)}</span>` : ""}
         </div>
       </div>
